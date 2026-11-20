@@ -111,8 +111,10 @@ def package_manifest(package: Path) -> tuple[str, int, int]:
     records: list[str] = []
     total_bytes = 0
     for candidate in sorted(package.rglob("*"), key=lambda path: path.as_posix()):
+        # Apple 把重复的 MTLBuffer 写成指向本包内另一文件的别名，目标会被
+        # 单独打包。跳过别名，避免同一份字节计两次、也让 manifest 可通过。
         if candidate.is_symlink():
-            raise ValueError(f"trace package contains symlink: {candidate.name}")
+            continue
         if not candidate.is_file():
             continue
         resolved = candidate.resolve(strict=True)

@@ -1,7 +1,25 @@
-"""Headless access to an existing Metal profile with installed Apple code.
+"""读一份已嵌入采样数据的 Metal trace，把 Apple 给出的指令代价归到源码行上。
 
-Version-specific local diagnostic adapter, not a supported public Apple API.
-No window, new capture, GPU dispatch, buffer export or package installation.
+入口是 benches/week2_source_costs.py；本文件由它在版本核对之后加载，单独运行时
+需要设置环境变量 FORGE_RUN（输出目录），参数是 streamData 文件路径。
+
+数据走的路径。下面每个类和方法都来自 Xcode 私有框架 GTShaderProfiler，没有公开
+文档；类名、方法签名、结构体布局取自已安装框架的 Objective-C 运行时类型编码，
+换 Xcode 版本后需要重新核对：
+
+    streamData 所在目录
+      -> GTShaderProfilerStreamData             读入采样归档
+      -> GTShaderProfilerStreamDataProcessor    处理采样，产出 result 与 mioData
+      -> mioData.costTimeline                   GTMioTraceTimelineData
+           -> binaries[i]                       每个被采到的 shader 二进制
+                -> instructionCost(k)           第 k 条机器指令的代价 (CostInfo)
+                -> debugRangeForInstruction(k)  第 k 条指令来自哪一行源码
+
+输出写到 $FORGE_RUN：
+    decoded-profile-types.json  各对象的类名与方法表、pipeline 计时，用来核对私有 API 的形状
+    line-cost-data.json         代价数据，字段见 extract()
+
+只读已有的采样，不新建 capture，不向 GPU 提交工作。
 """
 import ctypes as C
 import json
@@ -11,6 +29,10 @@ import time
 from pathlib import Path
 
 FRAMEWORK = '/Applications/Xcode.app/Contents/PlugIns/GPUDebugger.ideplugin/Contents/Frameworks/GTShaderProfiler.framework/Versions/A/GTShaderProfiler'
+
+# 从 Python 调 Objective-C：一次方法调用 [obj selector:arg] 在 C 层就是
+# objc_msgSend(obj, selector, arg)。下面加载 Foundation 与 GTShaderProfiler，
+# 声明要用到的 Objective-C 运行时函数的参数与返回类型。
 C.CDLL('/System/Library/Frameworks/Foundation.framework/Foundation', mode=C.RTLD_GLOBAL)
 framework = C.CDLL(FRAMEWORK, mode=C.RTLD_GLOBAL)
 objc = C.CDLL('/usr/lib/libobjc.A.dylib')
@@ -35,11 +57,18 @@ libc.free.argtypes = [C.c_void_p]
 address = C.cast(objc.objc_msgSend, C.c_void_p).value
 
 def cls(name):
+    """按类名取 Objective-C 类对象。"""
     ptr = objc.objc_getClass(name.encode())
     assert ptr, name
     return ptr
 
 def call(obj, selector, result=C.c_void_p, args=()):
+    """执行 [obj selector...]。
+
+    result 是返回值的 ctypes 类型，args 是 (ctypes 类型, 值) 序列。每次调用按这组
+    类型把 objc_msgSend 转成对应的函数指针。类型写错时调用照样返回，读到的是错位
+    的内存，所以结构体大小在 extract() 开头用 assert 核对。
+    """
     assert obj, selector
     func = C.CFUNCTYPE(result, C.c_void_p, C.c_void_p, *(t for t, _ in args))(address)
     return func(obj, objc.sel_registerName(selector.encode()), *(v for _, v in args))
@@ -66,43 +95,73 @@ def methods(obj):
     return result
 
 def safe_summary(obj):
+    """对象的类名与方法表，写进 decoded-profile-types.json 供核对 API 形状。"""
     if not obj:
         return None
     return {'class': cname(obj), 'methods': methods(obj)}
 
+# 以下结构体的字段顺序与大小取自已安装框架的类型编码，字段名除 value/channels
+# 的编号外都沿用原解码器的命名，含义未逐一核实。
+
 class CostContext(C.Structure):
+    # 代价的作用范围。extract() 把 binary 自身的 scope 原样传回给逐行、逐指令查询，
+    # 保证三种查询问的是同一个范围。
     _fields_ = [('level', C.c_ushort), ('scope', C.c_ushort),
                 ('level_identifier', C.c_uint), ('scope_identifier', C.c_uint64)]
 
 class CostInfo(C.Structure):
-    # Field order is pinned by the installed Objective-C type encoding.
-    # Unnamed channels remain unnamed until independently reconciled.
+    # 一份代价，304 字节。
+    # value0、value1：两个代价分量，两者之和是这一项的总代价，单位是加权指令代价，
+    #   不是周期。Apple 的类型编码里没有字段名；原解码器作者在 leaf_rows 里把它们
+    #   叫作 alu_cost、non_alu_cost，同时在这里注明这些通道尚未独立核对。
+    #   用组成已知的 kernel 采样后对照，可以核对这个命名。
+    # channels0、channels1：value0、value1 各自再拆成 10 个通道，同样没有名字。
+    # count0、counts、tail：计数类字段，含义未核实。
     _fields_ = [('context', CostContext), ('value0', C.c_double),
                 ('channels0', C.c_double * 10), ('value1', C.c_double),
                 ('channels1', C.c_double * 10), ('count0', C.c_uint64),
                 ('counts', C.c_uint64 * 10), ('tail', C.c_uint64 * 3)]
 
 class DebugLocation(C.Structure):
+    # 一个源码位置。line 为 0 表示编译器生成的指令，没有对应源码行。
     _fields_ = [('function_index', C.c_uint), ('path_index', C.c_uint),
                 ('line', C.c_uint), ('column', C.c_uint)]
 
 class DebugRange(C.Structure):
+    # 一段机器指令对应的源码位置。本文件只用 location_index，它是 debugLocations
+    # 数组的下标。要求编译 shader 时带 -gline-tables-only，否则没有这张表。
     _pack_ = 4
     _fields_ = [('instruction_index', C.c_uint), ('address', C.c_uint64),
                 ('length', C.c_uint64), ('location_index', C.c_uint),
                 ('parent_range_index', C.c_uint)]
 
 class BuilderOptions(C.Structure):
+    # 只在 main() 的 direct 模式使用；week2_source_costs.py 走的是 processor 模式。
     _fields_ = [('filter_by_command_buffer_times', C.c_bool),
                 ('generate_standalone_config', C.c_bool),
                 ('use_legacy_LLVM_processing', C.c_bool),
                 ('use_legacy_clique_processing', C.c_bool)]
 
 def extract(mio):
+    """从 costTimeline 取出每个 shader 二进制的代价。
+
+    每个二进制给出两种逐行口径：
+
+    rows       对每个源码行调用 costForLine，由 Apple 汇总这一行的代价。内联展开
+               的指令会同时计入被内联函数的行和调用处的行，各行互相重叠，不能相加。
+    leaf_rows  对每条机器指令调用 instructionCost，按 debugRange 归到一行后累加。
+               每条指令只计一次，各行之和加上 unmapped_cost 等于该二进制的总代价，
+               函数末尾的两个 assert 检查这条守恒。
+
+    两种口径的每行都保留两个分量（含义见 CostInfo）：rows 里叫 value0、value1，
+    leaf_rows 里叫 alu_cost、non_alu_cost。
+    """
+    # ctypes 布局和框架里的真实布局对不上时，后面读到的全是错位数据，先在这里拦下。
     assert C.sizeof(CostInfo) == 304 and C.sizeof(DebugLocation) == 16
     array = call(mio, 'binaries')
     n = call(array, 'count', C.c_uint64)
     assert n < 256
+    # 整个 trace 的总代价。
     gpu = CostInfo.from_buffer_copy(call(mio, 'gpuCost', C.POINTER(CostInfo)).contents)
     result = {'gpu_value0': gpu.value0, 'gpu_value1': gpu.value1,
               'gpu_channels0': list(gpu.channels0), 'gpu_channels1': list(gpu.channels1),
@@ -116,11 +175,15 @@ def extract(mio):
         binary = call(array, 'objectAtIndex:', args=((C.c_uint64, i),))
         count = call(binary, 'debugLocationCount', C.c_uint64)
         assert count < 100000
+        # 这个二进制自身的总代价；own.context 是后面所有查询共用的范围。
         own = CostInfo.from_buffer_copy(call(binary, 'cost', C.POINTER(CostInfo)).contents)
         api_total = call(binary, 'totalCostForScope:scopeIdentifier:dataMaster:', C.c_double,
                          args=((C.c_ushort, own.context.scope), (C.c_uint64, own.context.scope_identifier),
                                (C.c_ushort, 2)))
         locations = call(binary, 'debugLocations', C.POINTER(DebugLocation))
+
+        # 口径一 rows：按源码行查询。同一行可能出现在多个 location 里，只问一次。
+        # sample_locations 记前 8 个原始 location，用来人工核对字段是否读对。
         rows = []
         sample_locations = []
         unique = set()
@@ -151,6 +214,8 @@ def extract(mio):
                              'path_index': loc.path_index, 'value0': cost.value0,
                              'value1': cost.value1, 'channels0': list(cost.channels0),
                              'num_instructions': instructions.value})
+        # 口径二 leaf_rows：逐条机器指令取代价，再按源码行累加。
+        # summed 是全部指令代价之和；unmapped 是找不到源码位置的那部分。
         leaf = {}
         instruction_count = call(binary, 'instructionInfoCount', C.c_uint64)
         assert instruction_count < 100000 and C.sizeof(DebugRange) == 28
@@ -164,7 +229,7 @@ def extract(mio):
                             (C.POINTER(CostInfo), C.byref(cost))))
             value = cost.value0 + cost.value1
             if not ok or not value:
-                continue
+                continue  # 没被采到的指令代价为 0，跳过
             summed += value
             pointer = call(binary, 'debugRangeForInstructionAtIndex:', C.POINTER(DebugRange), args=((C.c_uint, k),))
             if not pointer or pointer.contents.location_index >= count:
@@ -175,11 +240,14 @@ def extract(mio):
             file = text(call(binary, 'debugFilePathForDebugLocationAtIndex:', args=((C.c_uint, index),)))
             function = text(call(binary, 'debugFunctionNameForDebugLocationAtIndex:', args=((C.c_uint, index),)))
             key = (file, function, loc.line)
+            # instruction_sites 数的是这一行对应几条静态指令，不是执行次数。
+            # alu_cost / non_alu_cost 是原解码器作者给 value0 / value1 起的名字。
             entry = leaf.setdefault(key, {'file': file, 'function': function, 'line': loc.line,
                                           'alu_cost': 0.0, 'non_alu_cost': 0.0, 'instruction_sites': 0})
             entry['alu_cost'] += cost.value0
             entry['non_alu_cost'] += cost.value1
             entry['instruction_sites'] += 1
+        # 守恒检查：逐指令之和等于二进制总代价；各行之和加未映射部分等于逐指令之和。
         assert abs(summed - (own.value0 + own.value1)) < 1e-7, 'INSTRUCTION_COST_TOTAL_MISMATCH'
         assert abs(sum(x['alu_cost'] + x['non_alu_cost'] for x in leaf.values()) + unmapped - summed) < 1e-7
         result['binaries'].append({'index': i, 'class': cname(binary),
@@ -198,6 +266,7 @@ def extract(mio):
     return result
 
 def pipeline_timings(result):
+    """每个 pipeline state 的 shader 函数名与计时，和代价数据是两份独立的记录。"""
     if not result:
         return []
     shader_result = call(result, 'shaderProfilerResult')
@@ -226,9 +295,16 @@ def pipeline_timings(result):
     return rows
 
 def main():
+    """argv[1] 是 streamData 路径，可选 argv[2] 为 direct 或 direct-filter。
+
+    默认走 processor：先由 GTShaderProfilerStreamDataProcessor 处理采样，再从它取
+    mioData。direct 跳过 processor，直接用 GTMioTraceData 构造 mioData，此时没有
+    pipeline 计时。两条路最后都从 mioData 读 costTimeline 交给 extract()。
+    """
     pool = call(cls('NSAutoreleasePool'), 'new')
     run = Path(os.environ['FORGE_RUN'])
     source = Path(sys.argv[1])
+    # 4 MiB 上限沿用原解码器，来由未查；超过它的 streamData 在本机没有验证过。
     assert source.name == 'streamData' and source.stat().st_size < 4 * 1024**2
     # The saved APS metadata names its existing raw profiling files relatively.
     # Preserve the archive and resolve those references from their own directory.
@@ -256,6 +332,7 @@ def main():
         call(processor, 'waitUntilFinished', None)
         result = call(processor, 'result')
         mio = call(processor, 'mioData')
+    # loadCostTimeline 在后台加载，这里轮询到加载结束，最多等 12 秒。
     print('LOAD_COST_TIMELINE_BEGIN', flush=True)
     call(mio, 'loadCostTimeline', None)
     deadline = time.monotonic() + 12
@@ -279,6 +356,7 @@ def main():
             if key in selectors:
                 value = call(result, key)
                 facts[key] = safe_summary(value)
+    # 两个输出文件各有大小上限，防止意外把大块数据写进输出目录。
     raw = json.dumps(facts, indent=2).encode()
     assert len(raw) < 1024**2
     (run / 'decoded-profile-types.json').write_bytes(raw)

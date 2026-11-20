@@ -1,0 +1,139 @@
+{
+  "schema_version": 3,
+  "peak_mlx_scope": "MLX allocator peak bytes since reset immediately before each measured request; after model load and warmup, including resident model allocation; not a baseline-subtracted increment or physical RAM. Synchronization, reset and peak query are outside request clocks.",
+  "source": {
+    "commit": "76c482363bc2485022ff55648a60bfc7ff228517",
+    "tree": "e5555f122f31a29f04dc36be7844ba37f3e27b68",
+    "tracked_dirty": false
+  },
+  "host": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "python_version": "3.10.18",
+    "mlx_version": "0.32.4",
+    "hardware": {
+      "machine_name": "MacBook Pro",
+      "machine_model": "Mac16,1",
+      "chip_type": "Apple M4",
+      "cpu_cores": "proc 10:0:4:6",
+      "gpu_model": "Apple M4",
+      "gpu_cores": "10",
+      "physical_memory": "16 GB"
+    }
+  },
+  "workload": {
+    "model": "qwen3-0.6b",
+    "input_tokens": 128,
+    "output_tokens": 129,
+    "seed": 0,
+    "prompt_rule": "synthetic-token-ids",
+    "prefill_logits": "last",
+    "warmup": 2,
+    "repeats": 2,
+    "request_elapsed_scope": "sum of full request wall times, including cache/input setup and release; excluding allocator instrumentation and progress reporting"
+  },
+  "workload_id": "6abc104450d6f24e08893336b1393ca11d3e96aa5ded81c7bc06528860e7ebbf",
+  "configuration": {
+    "model": "qwen3-0.6b",
+    "solution": "tiny_llm",
+    "suite": "week2",
+    "device": "gpu",
+    "input_len": 128,
+    "output_len": 129,
+    "warmup": 2,
+    "repeats": 2,
+    "seed": 0,
+    "prefill_logits": "last",
+    "offline": true,
+    "cooldown_seconds": 0.0,
+    "variants": [
+      "week2-kv-cache",
+      "week2-quantized-matvec",
+      "mlx"
+    ]
+  },
+  "execution_order": [
+    [
+      "week2-kv-cache",
+      "week2-quantized-matvec",
+      "mlx"
+    ],
+    [
+      "mlx",
+      "week2-quantized-matvec",
+      "week2-kv-cache"
+    ]
+  ],
+  "results": {
+    "week2-kv-cache": {
+      "label": "2.1 Reuse the prefix",
+      "samples": [
+        {
+          "prefill": 946.19,
+          "decode": 21.13,
+          "output": 20.83,
+          "peak_mlx_bytes": 2224035744
+        },
+        {
+          "prefill": 1856.33,
+          "decode": 32.28,
+          "output": 31.97,
+          "peak_mlx_bytes": 2224019360
+        }
+      ],
+      "median": {
+        "prefill": 1401.26,
+        "decode": 26.705,
+        "output": 26.4,
+        "peak_mlx_bytes": 2224027552.0
+      }
+    },
+    "week2-quantized-matvec": {
+      "label": "2.2 Keep W4 packed",
+      "samples": [
+        {
+          "prefill": 102.98,
+          "decode": 7.11,
+          "output": 6.7,
+          "peak_mlx_bytes": 1028240824
+        },
+        {
+          "prefill": 114.21,
+          "decode": 6.65,
+          "output": 6.34,
+          "peak_mlx_bytes": 1028240824
+        }
+      ],
+      "median": {
+        "prefill": 108.595,
+        "decode": 6.880000000000001,
+        "output": 6.52,
+        "peak_mlx_bytes": 1028240824.0
+      }
+    },
+    "mlx": {
+      "label": "MLX",
+      "samples": [
+        {
+          "prefill": 2942.75,
+          "decode": 182.79,
+          "output": 173.4,
+          "peak_mlx_bytes": 615351032
+        },
+        {
+          "prefill": 2790.54,
+          "decode": 173.26,
+          "output": 164.35,
+          "peak_mlx_bytes": 615351032
+        }
+      ],
+      "median": {
+        "prefill": 2866.645,
+        "decode": 178.02499999999998,
+        "output": 168.875,
+        "peak_mlx_bytes": 615351032.0
+      }
+    }
+  }
+}

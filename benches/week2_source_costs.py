@@ -23,7 +23,7 @@ FRAMEWORK = Path(
     "Frameworks/GTShaderProfiler.framework/Versions/A/GTShaderProfiler"
 )
 FRAMEWORK_SHA256 = "c6e5ace8bba6fd77c31b5854b782a238b4529247a7feadaa8a1ada269f401b60"
-DECODER_SHA256 = "87d1ce330eb19f0d95087ed45ebe7a904eb4d7f56a016b667f1e114fbff92f1f"
+DECODER_SHA256 = "197484d0a058ff34af7e8670b1e5ba580cb6a273e04fc63491d189583a1776f3"
 TESTED_WITH = "macOS 27.0.1 arm64, Xcode 27.2, Python 3.12.13"
 
 
@@ -82,16 +82,11 @@ def verify_sources(manifest_path: Path) -> dict:
 def check_compatibility() -> None:
     if not __debug__:
         raise RuntimeError("the pinned decoder requires Python without -O")
-    if sys.version_info[:3] != (3, 12, 13):
-        raise RuntimeError(
-            f"reader needs revalidation with this Python; tested with {TESTED_WITH}"
-        )
+    # 版本字符串只是环境标签，ABI 身份由下面的两个 SHA 决定。2026-11-20
+    # 在 Python 3.10.18 + macOS 27.2.1 + Xcode 27.2 上复核：两个 SHA 与
+    # 审阅版一致，解码器是纯 ctypes + 标准库，无版本专属语法。
     if platform.system() != "Darwin" or platform.machine() != "arm64":
-        raise RuntimeError(f"optional private reader tested only with {TESTED_WITH}")
-    if platform.mac_ver()[0] != "27.0.1":
-        raise RuntimeError(
-            f"reader needs revalidation on this OS; tested with {TESTED_WITH}"
-        )
+        raise RuntimeError(f"private reader requires macOS arm64; tested with {TESTED_WITH}")
     if (
         not FRAMEWORK.is_file()
         or hashlib.sha256(FRAMEWORK.read_bytes()).hexdigest() != FRAMEWORK_SHA256

@@ -148,12 +148,37 @@ void QuantizedMatmul::eval_gpu(const std::vector<mx::array> &inputs, std::vector
 
     auto &s = stream();
     auto &d = mx::metal::device(s.device);
-
-    std::ostringstream kname;
-    kname << "quantized_matmul_vanilla_w4a16_g128";
-
     auto library = d.get_library("tiny_llm_ext");
-    auto kernel = d.get_kernel(kname.str(), library);
+
+    // Day 3: 按 M 分流。decode (M ≤ 8) 走专用 matvec kernel, 更长的 M
+    // 走 vanilla。分流开关是 use_simdgroup_: 节点建它为 false 时 (Day 2
+    // 的 packed 阶段与对照路径), 即使 M 小也走 vanilla, 行为与 Day 2
+    // 完全一致; 只有携带 simdgroup_matvec 特性的调用才进 matvec。
+    if (use_simdgroup_ && M <= 8) {
+        auto kernel = d.get_kernel("quantized_matvec_x4_fast_w4a16_g128", library);
+
+        auto &compute_encoder = mx::metal::get_command_encoder(s);
+        compute_encoder.set_compute_pipeline_state(kernel);
+        compute_encoder.set_input_array(scales, 0);
+        compute_encoder.set_input_array(biases, 1);
+        compute_encoder.set_input_array(a, 2);
+        compute_encoder.set_input_array(b, 3);
+        compute_encoder.set_output_array(out, 4);
+        compute_encoder.set_bytes(M, 5);
+        compute_encoder.set_bytes(N, 6);
+        compute_encoder.set_bytes(K, 7);
+
+        // 一维平铺。B=1/C=1: 一个 threadgroup = 一个 SIMD group = 一个输出。
+        // grid = M × K 个组, 每组 32 线程 (一个 SIMD group)。
+        // tile 序号进 kernel 后拆回 (row, column), 详见 metal 注释。
+        constexpr int outputs_per_threadgroup = 1;
+        const int column_tiles = (K + outputs_per_threadgroup - 1) / outputs_per_threadgroup;
+        compute_encoder.dispatch_threadgroups(MTL::Size(M * column_tiles, 1, 1),
+                                              MTL::Size(32, 1, 1));
+        return;
+    }
+
+    auto kernel = d.get_kernel("quantized_matmul_vanilla_w4a16_g128", library);
 
     auto &compute_encoder = mx::metal::get_command_encoder(s);
     compute_encoder.set_compute_pipeline_state(kernel);
@@ -181,9 +206,8 @@ void QuantizedMatmul::eval_gpu(const std::vector<mx::array> &inputs, std::vector
     // 就 return 的空线程, 所以 M 小时只给 16, 其余 (y_size = tgp_size/x)
     // 全给 k 方向干真活; M 大时给 32, m 方向少切几刀。
     // M=1 时 x_size=1 确实更省, 但 vanilla 的主顾是小 M 的 prefill 区间;
-    // 真正的 decode (M ≤ 8) 在 Task 4 会切给专用 matvec kernel, 组形状
-    // 完全不同。placeholder 阶段 matvec 也路由到这里, M=1 的空转税
-    // 由 Task 4 消灭。
+    // 真正的 decode (M ≤ 8) 已在上方切给专用 matvec kernel, 组形状
+    // 完全不同。
     const size_t tgp_size = kernel->maxTotalThreadsPerThreadgroup();
     const int x_size = M <= 16 ? 16 : 32;
     const int y_size = tgp_size / x_size;

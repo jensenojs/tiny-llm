@@ -264,10 +264,15 @@ def quantized_matvec_custom(
     b: mx.array,
     transpose_b: bool = False,
 ) -> mx.array:
-    # knockout: 先复用 vanilla kernel 保证语义正确可调用; Task 4 换成专用 matvec kernel。
+    # Day 3: 专用 matvec kernel, 只覆盖 decode 区间 (M ≤ 8); 更长的 M
+    # 显式拒绝而不是静默退回 matmul, 让路由错误在案发现场暴露。
+    # use_simdgroup=True 让 cpp eval_gpu 走 matvec 分支。
+    M = a.size // a.shape[-1]
+    if M > 8:
+        raise RuntimeError(f"quantized_matvec_custom only supports M <= 8, got {M}")
     return quantized_matmul(
         scales, biases, group_size, bits, a, b, transpose_b,
-        use_simdgroup=False, use_split_k=False,
+        use_simdgroup=True, use_split_k=False,
     )
 
 
@@ -293,12 +298,12 @@ def quantized_linear(
 ) -> mx.array:
     # 模型内的统一入口, 两层分流:
     #   1. use_mlx_quantized_linear → 对照组, 整层走 MLX 自带 kernel;
-    #   2. 否则按 M 分流: decode (M ≤ 8) 走 matvec 通道, 更长走 matmul。
-    #      两个通道都进我们的 primitive, 区别只在 kernel 的选择。
+    #   2. 否则按 M 与 checkpoint 特性分流: matvec 通道只在 Day 3 之后
+    #      (simdgroup_matvec 特性开启) 对 decode (M ≤ 8) 生效, 更长走 matmul。
     if w.use_mlx_quantized_linear:
         return mlx_quantized_linear(x, w, bias)
     M = x.size // x.shape[-1]
-    if M <= 8:
+    if w.use_simdgroup_matvec and M <= 8:
         out = quantized_matvec_custom(
             w.scales, w.biases, w.group_size, w.bits, x, w.weight, transpose_b=True
         )

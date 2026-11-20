@@ -343,6 +343,7 @@ class Qwen3ModelWeek2:
                 return QuantizedWeights.from_mlx_layer(
                     mlx_layer,
                     use_simdgroup_matmul=features.simdgroup_matmul,
+                    use_simdgroup_matvec=features.simdgroup_matvec,
                     use_mlx_quantized_linear=use_mlx_quantized_linear,
                 )
             return dequantize_linear(mlx_layer)

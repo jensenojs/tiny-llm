@@ -1,0 +1,1410 @@
+{
+  "stream": "GTMutableShaderProfilerStreamData",
+  "processor": "GTShaderProfilerStreamDataProcessor",
+  "result": {
+    "class": "GTShaderProfilerProcessedData",
+    "methods": [
+      {
+        "selector": "archiveToURL:error:",
+        "encoding": "B32@0:8@16^@24"
+      },
+      {
+        "selector": "initWithCoder:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "encodeWithCoder:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "initWithMioData:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "gpuGeneration",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "setGpuGeneration:",
+        "encoding": "v20@0:8I16"
+      },
+      {
+        "selector": "timelineInfo",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "setTimelineInfo:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "shaderProfilerResult",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "setShaderProfilerResult:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "mioData",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "streamData",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "setStreamData:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": ".cxx_destruct",
+        "encoding": "v16@0:8"
+      }
+    ]
+  },
+  "mio": {
+    "class": "GTMioTraceData",
+    "methods": [
+      {
+        "selector": "initWithStreamData:llvmHelperPath:options:",
+        "encoding": "@36@0:8@16@24{GTMioTraceDataBuilderOptions=BBBB}32"
+      },
+      {
+        "selector": "initWithTraceDatabase:deallocator:",
+        "encoding": "@32@0:8Q16@?24"
+      },
+      {
+        "selector": "initWithArchivedData:error:",
+        "encoding": "@32@0:8@16^@24"
+      },
+      {
+        "selector": "_store:error:",
+        "encoding": "@28@0:8B16^@20"
+      },
+      {
+        "selector": "archivedData:error:",
+        "encoding": "@28@0:8B16^@20"
+      },
+      {
+        "selector": "archiveToFile:compressData:error:",
+        "encoding": "B36@0:8@16B24^@28"
+      },
+      {
+        "selector": "dealloc",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "buildNonOverlappingCounters:",
+        "encoding": "v24@0:8r^v16"
+      },
+      {
+        "selector": "encodeWithCoder:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "initWithCoder:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "uscs",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "mGPUs",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "nonOverlappingCounters",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "timelineCounters",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "gpuInfo",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "gpuTime",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "timestampBegin",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "timestampEnd",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "binaries",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "draws",
+        "encoding": "^{GTMioDrawMetadata=IIIIiIQIII}16@0:8"
+      },
+      {
+        "selector": "drawCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "fragmentPositions",
+        "encoding": "^{GTMioCliqueFragmentPosition=SSS[8S][8S]}16@0:8"
+      },
+      {
+        "selector": "fragmentPositionCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "computePositions",
+        "encoding": "^{GTMioCliqueComputePosition=IIISSSC}16@0:8"
+      },
+      {
+        "selector": "computePositionCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "shaderBinaryInfo",
+        "encoding": "^{GTMioShaderBinaryInfo=IIQQSSS}16@0:8"
+      },
+      {
+        "selector": "shaderBinaryInfoCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "costs",
+        "encoding": "^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}16@0:8"
+      },
+      {
+        "selector": "costCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "encoders",
+        "encoding": "^{GTMioEncoderMetadata=[4d]IISSIS}16@0:8"
+      },
+      {
+        "selector": "encoderCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "kicks",
+        "encoding": "^{GTMioKickTrace=QQIIIIIISSS}16@0:8"
+      },
+      {
+        "selector": "kicksCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "enumerateKickAtFunctionIndex:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "enumerateEncoders:",
+        "encoding": "v24@0:8@?16"
+      },
+      {
+        "selector": "enumerateDrawsForEncoder:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "enumerateDrawsForPipelineState:enumerator:",
+        "encoding": "v32@0:8Q16@?24"
+      },
+      {
+        "selector": "numDrawsForPipelineState:",
+        "encoding": "Q24@0:8Q16"
+      },
+      {
+        "selector": "enumerateBinariesForPipelineState:enumerator:",
+        "encoding": "v32@0:8Q16@?24"
+      },
+      {
+        "selector": "enumerateBinariesForEncoder:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "enumeratePipelineStates:",
+        "encoding": "v24@0:8@?16"
+      },
+      {
+        "selector": "enumerateBinariesForDraw:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "pipelineStateCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "gpuCost",
+        "encoding": "^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}16@0:8"
+      },
+      {
+        "selector": "costForLevel:levelIdentifier:scope:scopeIdentifier:cost:",
+        "encoding": "B44@0:8S16I20S24Q28^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}36"
+      },
+      {
+        "selector": "costForContext:cost:",
+        "encoding": "B32@0:8^{GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}16^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}24"
+      },
+      {
+        "selector": "costForScope:scopeIdentifier:cost:",
+        "encoding": "B36@0:8S16Q20^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}28"
+      },
+      {
+        "selector": "totalCostForScope:scopeIdentifier:dataMaster:",
+        "encoding": "d32@0:8S16Q20S28"
+      },
+      {
+        "selector": "instructionCountForScope:scopeIdentifier:dataMaster:",
+        "encoding": "Q32@0:8S16Q20S28"
+      },
+      {
+        "selector": "kickDurationForEncoder:",
+        "encoding": "Q20@0:8I16"
+      },
+      {
+        "selector": "kickDurationForEncoder:dataMaster:",
+        "encoding": "Q24@0:8I16S20"
+      },
+      {
+        "selector": "durationForDraw:dataMaster:",
+        "encoding": "Q24@0:8I16S20"
+      },
+      {
+        "selector": "enumerateInstructionsForCliqueAtIndex:uscIndex:enumerator:",
+        "encoding": "v32@0:8I16I20@?24"
+      },
+      {
+        "selector": "enumerateBinaryRangesForCliqueAtIndex:uscIndex:enumerator:",
+        "encoding": "v32@0:8I16I20@?24"
+      },
+      {
+        "selector": "enumerateBinariesForForCliqueAtIndex:uscIndex:enumerator:",
+        "encoding": "v32@0:8I16I20@?24"
+      },
+      {
+        "selector": "enumerateInstructionsForClique:uscData:enumerator:",
+        "encoding": "v40@0:8^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}16@24@?32"
+      },
+      {
+        "selector": "enumerateBinaryRangesForClique:uscData:enumerator:",
+        "encoding": "v40@0:8^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}16@24@?32"
+      },
+      {
+        "selector": "drawTraces",
+        "encoding": "^{GTMioDrawTrace=QQIS}16@0:8"
+      },
+      {
+        "selector": "drawTraceCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "executionHistoryForPipelineState:programType:delegate:progressController:",
+        "encoding": "v44@0:8Q16S24@28@36"
+      },
+      {
+        "selector": "executionHistoryForDraw:programType:delegate:progressController:",
+        "encoding": "v40@0:8I16S20@24@32"
+      },
+      {
+        "selector": "executionHistoryForClique:uscIndex:delegate:",
+        "encoding": "v32@0:8I16I20@24"
+      },
+      {
+        "selector": "enumerateUniqueTracesForBinary:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "binaryForDraw:programType:",
+        "encoding": "@24@0:8I16S20"
+      },
+      {
+        "selector": "binaryForPipelineState:programType:",
+        "encoding": "@28@0:8Q16S24"
+      },
+      {
+        "selector": "encoderFromFunctionIndex:",
+        "encoding": "^{GTMioEncoderMetadata=[4d]IISSIS}20@0:8I16"
+      },
+      {
+        "selector": "cliqueFromCliqueIndex:",
+        "encoding": "^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}24@0:8^{GTMioUSCCliqueIndex=(?={?=II}Q)}16"
+      },
+      {
+        "selector": "riaTraceCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "riaTraces",
+        "encoding": "^{GTMioRIATrace=QQS}16@0:8"
+      },
+      {
+        "selector": "loadTimeline",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "loadCostTimeline",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "requestCostTimeline:",
+        "encoding": "@24@0:8@?16"
+      },
+      {
+        "selector": "cancelToken:",
+        "encoding": "v24@0:8Q16"
+      },
+      {
+        "selector": "syncedBatchIDObserverCopy",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "handleBatchIdFilteredData:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "handlePerDrawRawCounterData:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "observePerDrawCounterUpdates:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "metalFXCallDuration:",
+        "encoding": "Q24@0:8Q16"
+      },
+      {
+        "selector": "isMio",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "loadingCostTimeline",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "useMinimumTracingMode",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "cancel",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "unixTimestamp",
+        "encoding": "q16@0:8"
+      },
+      {
+        "selector": "loadingProgress",
+        "encoding": "d16@0:8"
+      },
+      {
+        "selector": "costTimeline",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "overlappingTimeline",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "nonOverlappingTimeline",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "version",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "consistentStateAchieved",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "profiledState",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "hasSeparateCostsTimeline",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "streamData",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "LLVMConnectionHeld",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": ".cxx_destruct",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": ".cxx_construct",
+        "encoding": "@16@0:8"
+      }
+    ]
+  },
+  "helper": "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/GPUToolsPlatform/PlugIns/GTLLVMHelper",
+  "has_separate_costs": true,
+  "data_file_URL": "file:///Users/oujinsai/Projects/tiny-llm/capture-vanilla-k1024-dbg-x60/trace.gputrace/trace_stream_0.gpuprofiler_raw/",
+  "cost_timeline": {
+    "class": "GTMioTraceTimelineData",
+    "methods": [
+      {
+        "selector": "dealloc",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "initWithAPSTraceData:timelineData:streamData:timelineType:options:parentData:",
+        "encoding": "@56@0:8^v16^v24@32I40{GTMioTraceDataBuilderOptions=BBBB}44@48"
+      },
+      {
+        "selector": "initWithTraceDatabase:deallocator:parentData:",
+        "encoding": "@40@0:8Q16@?24@32"
+      },
+      {
+        "selector": "initWithDecodedDictionary:streamData:parentData:",
+        "encoding": "@40@0:8@16@24@32"
+      },
+      {
+        "selector": "initWithSerializedData:streamData:parentData:",
+        "encoding": "@40@0:8@16@24@32"
+      },
+      {
+        "selector": "encode:error:",
+        "encoding": "@28@0:8B16^@20"
+      },
+      {
+        "selector": "encodeWithCoder:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "initWithCoder:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "initializeFromDatabase",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "databaseInternal",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "binaries",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "draws",
+        "encoding": "^{GTMioDrawMetadata=IIIIiIQIII}16@0:8"
+      },
+      {
+        "selector": "drawCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "totalCliqueCost",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "fragmentPositions",
+        "encoding": "^{GTMioCliqueFragmentPosition=SSS[8S][8S]}16@0:8"
+      },
+      {
+        "selector": "fragmentPositionCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "computePositions",
+        "encoding": "^{GTMioCliqueComputePosition=IIISSSC}16@0:8"
+      },
+      {
+        "selector": "computePositionCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "shaderBinaryInfo",
+        "encoding": "^{GTMioShaderBinaryInfo=IIQQSSS}16@0:8"
+      },
+      {
+        "selector": "shaderBinaryInfoCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "costs",
+        "encoding": "^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}16@0:8"
+      },
+      {
+        "selector": "costCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "encoders",
+        "encoding": "^{GTMioEncoderMetadata=[4d]IISSIS}16@0:8"
+      },
+      {
+        "selector": "encoderCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "kicks",
+        "encoding": "^{GTMioKickTrace=QQIIIIIISSS}16@0:8"
+      },
+      {
+        "selector": "kicksCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "parentData",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "enumerateKickAtFunctionIndex:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "enumerateEncoders:",
+        "encoding": "v24@0:8@?16"
+      },
+      {
+        "selector": "enumerateDrawsForEncoder:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "enumerateDrawsForPipelineState:enumerator:",
+        "encoding": "v32@0:8Q16@?24"
+      },
+      {
+        "selector": "numDrawsForPipelineState:",
+        "encoding": "Q24@0:8Q16"
+      },
+      {
+        "selector": "numDrawsForEncoder:",
+        "encoding": "Q20@0:8I16"
+      },
+      {
+        "selector": "enumerateBinariesForPipelineState:enumerator:",
+        "encoding": "v32@0:8Q16@?24"
+      },
+      {
+        "selector": "pipelineStateIdForCliqueIndex:",
+        "encoding": "Q24@0:8^{GTMioUSCCliqueIndex=(?={?=II}Q)}16"
+      },
+      {
+        "selector": "enumerateBinariesForEncoder:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "enumeratePipelineStates:",
+        "encoding": "v24@0:8@?16"
+      },
+      {
+        "selector": "sampledCores",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "totalCores",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "enumerateBinariesForDraw:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "pipelineStateCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "gpuCost",
+        "encoding": "^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}16@0:8"
+      },
+      {
+        "selector": "costForLevel:levelIdentifier:scope:scopeIdentifier:cost:",
+        "encoding": "B44@0:8S16I20S24Q28^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}36"
+      },
+      {
+        "selector": "costForContext:cost:",
+        "encoding": "B32@0:8^{GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}16^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}24"
+      },
+      {
+        "selector": "costForScope:scopeIdentifier:cost:",
+        "encoding": "B36@0:8S16Q20^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}28"
+      },
+      {
+        "selector": "totalCostForScope:scopeIdentifier:dataMaster:",
+        "encoding": "d32@0:8S16Q20S28"
+      },
+      {
+        "selector": "instructionCountForScope:scopeIdentifier:dataMaster:",
+        "encoding": "Q32@0:8S16Q20S28"
+      },
+      {
+        "selector": "kickDurationForEncoder:",
+        "encoding": "Q20@0:8I16"
+      },
+      {
+        "selector": "kickDurationForEncoder:dataMaster:",
+        "encoding": "Q24@0:8I16S20"
+      },
+      {
+        "selector": "enumerateKicksForEncoder:callback:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "durationForDraw:dataMaster:",
+        "encoding": "Q24@0:8I16S20"
+      },
+      {
+        "selector": "enumerateInstructionsForCliqueAtIndex:uscIndex:enumerator:",
+        "encoding": "v32@0:8I16I20@?24"
+      },
+      {
+        "selector": "enumerateBinaryRangesForCliqueAtIndex:uscIndex:enumerator:",
+        "encoding": "v32@0:8I16I20@?24"
+      },
+      {
+        "selector": "enumerateBinariesForForCliqueAtIndex:uscIndex:enumerator:",
+        "encoding": "v32@0:8I16I20@?24"
+      },
+      {
+        "selector": "enumerateInstructionsForClique:uscData:enumerator:",
+        "encoding": "v40@0:8^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}16@24@?32"
+      },
+      {
+        "selector": "enumerateBinaryRangesForClique:uscData:enumerator:",
+        "encoding": "v40@0:8^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}16@24@?32"
+      },
+      {
+        "selector": "drawTraces",
+        "encoding": "^{GTMioDrawTrace=QQIS}16@0:8"
+      },
+      {
+        "selector": "drawTraceCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "archivedDataWithCompression:originalSize:error:",
+        "encoding": "@40@0:8q16^Q24^@32"
+      },
+      {
+        "selector": "archivedData:",
+        "encoding": "@24@0:8^@16"
+      },
+      {
+        "selector": "_cacheExeuctionHistory:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "_waitPendingExecutionHistory:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "executionHistoryForPipelineState:programType:delegate:progressController:",
+        "encoding": "v44@0:8Q16S24@28@36"
+      },
+      {
+        "selector": "executionHistoryForDraw:programType:delegate:progressController:",
+        "encoding": "v40@0:8I16S20@24@32"
+      },
+      {
+        "selector": "executionHistoryForClique:uscIndex:delegate:",
+        "encoding": "v32@0:8I16I20@24"
+      },
+      {
+        "selector": "executionHistoryForPipelineState:delegate:progressController:cliqueFilter:",
+        "encoding": "v48@0:8Q16@24@32@?40"
+      },
+      {
+        "selector": "enumerateUniqueTracesForBinary:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "executionHistoryForClique:usc:delegate:",
+        "encoding": "v40@0:8^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}16^v24@32"
+      },
+      {
+        "selector": "executionHistoryForClique:usc:delegate:requiresTimestamp:count:",
+        "encoding": "v48@0:8^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}16^v24@32B40I44"
+      },
+      {
+        "selector": "binaryForDraw:programType:",
+        "encoding": "@24@0:8I16S20"
+      },
+      {
+        "selector": "binaryForPipelineState:programType:",
+        "encoding": "@28@0:8Q16S24"
+      },
+      {
+        "selector": "totalCostForScope:scopeIdentifier:programType:",
+        "encoding": "d32@0:8S16Q20S28"
+      },
+      {
+        "selector": "encoderFromFunctionIndex:",
+        "encoding": "^{GTMioEncoderMetadata=[4d]IISSIS}20@0:8I16"
+      },
+      {
+        "selector": "cliqueFromCliqueIndex:",
+        "encoding": "^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}24@0:8^{GTMioUSCCliqueIndex=(?={?=II}Q)}16"
+      },
+      {
+        "selector": "riaTraceCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "riaTraces",
+        "encoding": "^{GTMioRIATrace=QQS}16@0:8"
+      },
+      {
+        "selector": "timelineDuration",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "globalGPUTime",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "gpuTime",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "metalFXInfoCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "metalFXInfo",
+        "encoding": "^{GTMioMetalFXInfo=QQ}16@0:8"
+      },
+      {
+        "selector": "coalescedFunctionIndexForEncoderFunctionIndex:",
+        "encoding": "I20@0:8I16"
+      },
+      {
+        "selector": "referenceComputePositionForClique:",
+        "encoding": "^{GTMioCliqueComputePosition=IIISSSC}24@0:8^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}16"
+      },
+      {
+        "selector": "failedUSCIndexes",
+        "encoding": "^I16@0:8"
+      },
+      {
+        "selector": "failedUSCIndexCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "childCliqueOfClique:",
+        "encoding": "^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}24@0:8^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}16"
+      },
+      {
+        "selector": "signpostShaders",
+        "encoding": "^{GTMioShaderTimelineSignpostShader=IIIQQQII}16@0:8"
+      },
+      {
+        "selector": "signpostShaderCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "signpostProcesses",
+        "encoding": "^{GTMioShaderTimelineSignpostProcess=IQ}16@0:8"
+      },
+      {
+        "selector": "signpostProcessCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "signpostPipelineStates",
+        "encoding": "^{GTMioShaderTimelineSignpostPipelineState=II}16@0:8"
+      },
+      {
+        "selector": "signpostPipelineStateCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "signpostStrings",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "drawIndexFromFunctionIndex:subCommandIndex:",
+        "encoding": "Q28@0:8Q16i24"
+      },
+      {
+        "selector": "timelineCounters",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "uscs",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "mGPUs",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "streamData",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "timestampEnd",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "timestampBegin",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "gpuInfo",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "profiledWithOverlapEnabled",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "consistentStateAchieved",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "profiledState",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "dataType",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "setParentData:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": ".cxx_destruct",
+        "encoding": "v16@0:8"
+      }
+    ]
+  },
+  "pipeline_timings": [
+    {
+      "object_id": 8,
+      "shader_functions": [
+        "quantized_matmul_vanilla_w4a16_g128"
+      ],
+      "time_ns": 12703125,
+      "compute_time_ns": 12703125
+    }
+  ],
+  "mioData": {
+    "class": "GTMioTraceData",
+    "methods": [
+      {
+        "selector": "initWithStreamData:llvmHelperPath:options:",
+        "encoding": "@36@0:8@16@24{GTMioTraceDataBuilderOptions=BBBB}32"
+      },
+      {
+        "selector": "initWithTraceDatabase:deallocator:",
+        "encoding": "@32@0:8Q16@?24"
+      },
+      {
+        "selector": "initWithArchivedData:error:",
+        "encoding": "@32@0:8@16^@24"
+      },
+      {
+        "selector": "_store:error:",
+        "encoding": "@28@0:8B16^@20"
+      },
+      {
+        "selector": "archivedData:error:",
+        "encoding": "@28@0:8B16^@20"
+      },
+      {
+        "selector": "archiveToFile:compressData:error:",
+        "encoding": "B36@0:8@16B24^@28"
+      },
+      {
+        "selector": "dealloc",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "buildNonOverlappingCounters:",
+        "encoding": "v24@0:8r^v16"
+      },
+      {
+        "selector": "encodeWithCoder:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "initWithCoder:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "uscs",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "mGPUs",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "nonOverlappingCounters",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "timelineCounters",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "gpuInfo",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "gpuTime",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "timestampBegin",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "timestampEnd",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "binaries",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "draws",
+        "encoding": "^{GTMioDrawMetadata=IIIIiIQIII}16@0:8"
+      },
+      {
+        "selector": "drawCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "fragmentPositions",
+        "encoding": "^{GTMioCliqueFragmentPosition=SSS[8S][8S]}16@0:8"
+      },
+      {
+        "selector": "fragmentPositionCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "computePositions",
+        "encoding": "^{GTMioCliqueComputePosition=IIISSSC}16@0:8"
+      },
+      {
+        "selector": "computePositionCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "shaderBinaryInfo",
+        "encoding": "^{GTMioShaderBinaryInfo=IIQQSSS}16@0:8"
+      },
+      {
+        "selector": "shaderBinaryInfoCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "costs",
+        "encoding": "^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}16@0:8"
+      },
+      {
+        "selector": "costCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "encoders",
+        "encoding": "^{GTMioEncoderMetadata=[4d]IISSIS}16@0:8"
+      },
+      {
+        "selector": "encoderCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "kicks",
+        "encoding": "^{GTMioKickTrace=QQIIIIIISSS}16@0:8"
+      },
+      {
+        "selector": "kicksCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "enumerateKickAtFunctionIndex:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "enumerateEncoders:",
+        "encoding": "v24@0:8@?16"
+      },
+      {
+        "selector": "enumerateDrawsForEncoder:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "enumerateDrawsForPipelineState:enumerator:",
+        "encoding": "v32@0:8Q16@?24"
+      },
+      {
+        "selector": "numDrawsForPipelineState:",
+        "encoding": "Q24@0:8Q16"
+      },
+      {
+        "selector": "enumerateBinariesForPipelineState:enumerator:",
+        "encoding": "v32@0:8Q16@?24"
+      },
+      {
+        "selector": "enumerateBinariesForEncoder:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "enumeratePipelineStates:",
+        "encoding": "v24@0:8@?16"
+      },
+      {
+        "selector": "enumerateBinariesForDraw:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "pipelineStateCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "gpuCost",
+        "encoding": "^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}16@0:8"
+      },
+      {
+        "selector": "costForLevel:levelIdentifier:scope:scopeIdentifier:cost:",
+        "encoding": "B44@0:8S16I20S24Q28^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}36"
+      },
+      {
+        "selector": "costForContext:cost:",
+        "encoding": "B32@0:8^{GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}16^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}24"
+      },
+      {
+        "selector": "costForScope:scopeIdentifier:cost:",
+        "encoding": "B36@0:8S16Q20^{GTMioCostInfo={GTMioCostContext=SS(?=IIIII)(?=QIIIQ)}d[10d]d[10d]Q[10Q]QQQ}28"
+      },
+      {
+        "selector": "totalCostForScope:scopeIdentifier:dataMaster:",
+        "encoding": "d32@0:8S16Q20S28"
+      },
+      {
+        "selector": "instructionCountForScope:scopeIdentifier:dataMaster:",
+        "encoding": "Q32@0:8S16Q20S28"
+      },
+      {
+        "selector": "kickDurationForEncoder:",
+        "encoding": "Q20@0:8I16"
+      },
+      {
+        "selector": "kickDurationForEncoder:dataMaster:",
+        "encoding": "Q24@0:8I16S20"
+      },
+      {
+        "selector": "durationForDraw:dataMaster:",
+        "encoding": "Q24@0:8I16S20"
+      },
+      {
+        "selector": "enumerateInstructionsForCliqueAtIndex:uscIndex:enumerator:",
+        "encoding": "v32@0:8I16I20@?24"
+      },
+      {
+        "selector": "enumerateBinaryRangesForCliqueAtIndex:uscIndex:enumerator:",
+        "encoding": "v32@0:8I16I20@?24"
+      },
+      {
+        "selector": "enumerateBinariesForForCliqueAtIndex:uscIndex:enumerator:",
+        "encoding": "v32@0:8I16I20@?24"
+      },
+      {
+        "selector": "enumerateInstructionsForClique:uscData:enumerator:",
+        "encoding": "v40@0:8^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}16@24@?32"
+      },
+      {
+        "selector": "enumerateBinaryRangesForClique:uscData:enumerator:",
+        "encoding": "v40@0:8^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}16@24@?32"
+      },
+      {
+        "selector": "drawTraces",
+        "encoding": "^{GTMioDrawTrace=QQIS}16@0:8"
+      },
+      {
+        "selector": "drawTraceCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "executionHistoryForPipelineState:programType:delegate:progressController:",
+        "encoding": "v44@0:8Q16S24@28@36"
+      },
+      {
+        "selector": "executionHistoryForDraw:programType:delegate:progressController:",
+        "encoding": "v40@0:8I16S20@24@32"
+      },
+      {
+        "selector": "executionHistoryForClique:uscIndex:delegate:",
+        "encoding": "v32@0:8I16I20@24"
+      },
+      {
+        "selector": "enumerateUniqueTracesForBinary:enumerator:",
+        "encoding": "v28@0:8I16@?20"
+      },
+      {
+        "selector": "binaryForDraw:programType:",
+        "encoding": "@24@0:8I16S20"
+      },
+      {
+        "selector": "binaryForPipelineState:programType:",
+        "encoding": "@28@0:8Q16S24"
+      },
+      {
+        "selector": "encoderFromFunctionIndex:",
+        "encoding": "^{GTMioEncoderMetadata=[4d]IISSIS}20@0:8I16"
+      },
+      {
+        "selector": "cliqueFromCliqueIndex:",
+        "encoding": "^{GTMioUSCCliqueMetadata=QQIIIIIIIIIffIIISSS}24@0:8^{GTMioUSCCliqueIndex=(?={?=II}Q)}16"
+      },
+      {
+        "selector": "riaTraceCount",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "riaTraces",
+        "encoding": "^{GTMioRIATrace=QQS}16@0:8"
+      },
+      {
+        "selector": "loadTimeline",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "loadCostTimeline",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "requestCostTimeline:",
+        "encoding": "@24@0:8@?16"
+      },
+      {
+        "selector": "cancelToken:",
+        "encoding": "v24@0:8Q16"
+      },
+      {
+        "selector": "syncedBatchIDObserverCopy",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "handleBatchIdFilteredData:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "handlePerDrawRawCounterData:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "observePerDrawCounterUpdates:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "metalFXCallDuration:",
+        "encoding": "Q24@0:8Q16"
+      },
+      {
+        "selector": "isMio",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "loadingCostTimeline",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "useMinimumTracingMode",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "cancel",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "unixTimestamp",
+        "encoding": "q16@0:8"
+      },
+      {
+        "selector": "loadingProgress",
+        "encoding": "d16@0:8"
+      },
+      {
+        "selector": "costTimeline",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "overlappingTimeline",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "nonOverlappingTimeline",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "version",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "consistentStateAchieved",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "profiledState",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "hasSeparateCostsTimeline",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "streamData",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "LLVMConnectionHeld",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": ".cxx_destruct",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": ".cxx_construct",
+        "encoding": "@16@0:8"
+      }
+    ]
+  },
+  "shaderProfilerResult": {
+    "class": "GTMioShaderProfilerResult",
+    "methods": [
+      {
+        "selector": "initWithTraceData:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "initWithCoder:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "encodeWithCoder:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "loadFromTraceData:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "metalPluginName",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "wasPerformanceStateConsistent",
+        "encoding": "B16@0:8"
+      },
+      {
+        "selector": "performanceState",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "derivedCountersData",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "timingInfo",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "gpuTime",
+        "encoding": "Q16@0:8"
+      },
+      {
+        "selector": "gpuGeneration",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "mioData",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "_cacheObjects",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": "gpuCommandForFunctionIndex:subCommandIndex:",
+        "encoding": "@28@0:8Q16i24"
+      },
+      {
+        "selector": "pipelineStateForId:",
+        "encoding": "@24@0:8Q16"
+      },
+      {
+        "selector": "encoderForFunctionIndex:",
+        "encoding": "@24@0:8Q16"
+      },
+      {
+        "selector": "profilerMode",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "gpu",
+        "encoding": "I16@0:8"
+      },
+      {
+        "selector": "gpuName:",
+        "encoding": "@20@0:8B16"
+      },
+      {
+        "selector": "unixTimestamp",
+        "encoding": "q16@0:8"
+      },
+      {
+        "selector": "mcaBinaryForBinaryKey:",
+        "encoding": "@24@0:8@16"
+      },
+      {
+        "selector": "shaderBinaries",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "setShaderBinaries:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "gpuCommands",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "setGpuCommands:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "pipelineStates",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "setPipelineStates:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": "encoders",
+        "encoding": "@16@0:8"
+      },
+      {
+        "selector": "setEncoders:",
+        "encoding": "v24@0:8@16"
+      },
+      {
+        "selector": ".cxx_destruct",
+        "encoding": "v16@0:8"
+      },
+      {
+        "selector": ".cxx_construct",
+        "encoding": "@16@0:8"
+      }
+    ]
+  }
+}

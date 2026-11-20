@@ -1,0 +1,16 @@
+binary_index,mode,file,line,function,location,weighted_cost,percent_of_binary_weighted_cost,instruction_sites
+16,inclusive,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,65,quantized_matmul_vanilla_w4a16_g128,unverified-location,27.14679115345271,27.146976493349445,4
+16,inclusive,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,67,quantized_matmul_vanilla_w4a16_g128,unverified-location,24.47682651001317,24.47699362120035,6
+16,inclusive,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,51,quantized_matmul_vanilla_w4a16_g128,unverified-location,24.42607510015381,24.42624186484475,9
+16,inclusive,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,59,quantized_matmul_vanilla_w4a16_g128,unverified-location,17.956696777424174,17.956819373583244,3
+16,inclusive,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,66,quantized_matmul_vanilla_w4a16_g128,unverified-location,5.0498525649184565,5.049887041890251,2
+16,inclusive,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,43,quantized_matmul_vanilla_w4a16_g128,unverified-location,0.008013380504110027,0.008013435214042658,3
+16,inclusive,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,45,quantized_matmul_vanilla_w4a16_g128,unverified-location,0.002295686447014511,0.0022957021204061327,2
+16,outer-callsite,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,65,quantized_matmul_vanilla_w4a16_g128,unverified-location,27.14679115345271,27.146976493349445,4
+16,outer-callsite,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,67,quantized_matmul_vanilla_w4a16_g128,unverified-location,24.47682651001317,24.47699362120035,6
+16,outer-callsite,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,51,quantized_matmul_vanilla_w4a16_g128,unverified-location,24.42607510015381,24.42624186484475,9
+16,outer-callsite,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,59,quantized_matmul_vanilla_w4a16_g128,unverified-location,17.956696777424174,17.956819373583244,3
+16,outer-callsite,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,66,quantized_matmul_vanilla_w4a16_g128,unverified-location,5.0498525649184565,5.049887041890251,2
+16,outer-callsite,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,0,quantized_matmul_vanilla_w4a16_g128,unverified-location,0.9327660995025834,0.9327724677975168,11
+16,outer-callsite,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,43,quantized_matmul_vanilla_w4a16_g128,unverified-location,0.008013380504110027,0.008013435214042658,3
+16,outer-callsite,/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal,45,quantized_matmul_vanilla_w4a16_g128,unverified-location,0.002295686447014511,0.0022957021204061327,2

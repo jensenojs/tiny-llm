@@ -181,3 +181,7 @@ cython_debug/
 
 # Build directory snapshots left by variant builds
 build.bak*/
+
+# GPU trace captures: generated bundles, hundreds of MB each
+/capture-*/
+/captures/

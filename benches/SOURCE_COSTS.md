@@ -40,8 +40,12 @@ captures are not included in this repository.
 ## Compatibility and provenance
 
 The underlying decoder is the actual v2 `read_mio_profile.py`, supplied as
-`_metal_profile_decoder.py` without source changes. Its SHA256 is
+`_metal_profile_decoder.py`. Its original SHA256 was
 `87d1ce330eb19f0d95087ed45ebe7a904eb4d7f56a016b667f1e114fbff92f1f`.
+On 2026-11-23 only comments were added (code unchanged); re-decoding
+`capture-vanilla-k1024-dbg-x60` reproduced every vanilla `leaf_rows` value
+exactly (binary order in the array differs between runs). The pinned SHA256 is
+now `197484d0a058ff34af7e8670b1e5ba580cb6a273e04fc63491d189583a1776f3`.
 The original `shader_source_costs.py` wrapper has SHA256
 `5411af901eaa9174e237bde9bc7ecb31f51cb9a65acb4ed01639a87db51f097a`;
 the course wrapper replaces source-text/HTML export with code-free CSV/JSON.

@@ -22,6 +22,8 @@
 
 因此每轮先说明要改变的决定，再给出当前候选机制、候选之间预测不同的地方，以及成本较低、足以影响决定的观测。结果若与预测不符，就调整机制或测量模型。例如捕获中只有同步命令时，应先检查计算是否进入捕获范围，取得有效 dispatch 后再分析性能数据。
 
+写这类判据时有一个反复出现的失败模式：把某个模型下的局部经验写成普遍判据。"唯一办法""两个签名互斥""只有一个解释""判据可以直接算出来，不需要判断力"，这类句子省掉了适用前提，形式上完备，读者却无从判断此刻该不该用它。原因是集合的开放性正是被这些句子抹掉的。写判据时同时标出它依赖的模型层和它排除不了的候选，读者才能在新事实到来时修改断裂处，而不是发现整段失效。
+
 局部收敛可以由明确的验收条件结束：同一目标工作负载下，正确性保持，所改机制按预测变化，端到端收益或资源成本满足要求，并经过适合该效应大小的重复测量。这足以支持当前工程决定；更换规模、版本、负载或目标后，应重新检查原有依据。
 
 ## 工具选择取决于候选解释的分歧
@@ -52,6 +54,20 @@ Axpby 的两项解释导出了三组对照：A 为连续输入执行 contiguous�
 ## 划分从哪里来
 
 按资源划分可以建立服务能力与工作量的关系，例如内存接口每秒传多少字节、执行管线每秒处理多少运算。roofline 的 `max(字节数/带宽, FLOP 数/算力)` 比较两个资源时间下界。`docs/week2-bottleneck-ladder.md` 的参考测量为 3.22 TFLOPS 与 79.8 GB/s，比值约 40.4 FLOP/字节；在工作量、可用能力与充分重叠等假设成立时，这个交点可以筛选带宽或算术需求较大的候选。小 kernel、依赖链、启动与同步还可能使实际性能远离两个上限，因此算术强度只提供候选约束。
+
+资源还有第二种刻度：并发存量。线程槽、驻留 warp 数、硬件跟踪在途内存请求的表项（常称 MSHR）、各类队列深度，标的都是同一时刻能挂住多少工作。Little's law `L = λW` 把两种刻度接通：稳定状态下，在途工作量等于吞吐乘单次延迟。它是守恒式，对任意服务时间分布与调度策略成立，因此可以套到任何能定义在途与吞吐的对象上。它提供的是两种刻度之间的换算关系；负载升高后延迟 W 本身如何变化，要由具体排队模型或实测回答，守恒式不作预测。换算的用法见 `docs/week2-bottleneck-ladder.md`：本机 DRAM 往返实测 280 ns（`probes/week2/day2/6_mtl_latency_chase.mm`），跑满约 80 GB/s 需要任一时刻约 22 KB 在途字节。Week 2 decode 的 vanilla kernel 在 M=1 时只挂住约 8 KB，有效带宽停在约 3 GB/s；瓶颈落在提供在途字节的并发存量（线程数）上，带宽与延迟各自都有富余。后续的 stride 探针（`probes/week2/day3/2_mtl_cache_line_stride.mm`）在同一条 vanilla 路径上识别出第二个因子：每线程独占行把拍级合并利用率压到 1/32，落在该曲线的右端平台；两个因子的单独贡献未拆分测量。
+
+并发存量的供给有两种形态。流水线让一个执行部件在不同时刻服务不同工作，是时间上的复用；向量单元、SIMD group 的 32 个 lane 在同一时刻服务多份工作，是空间上的复制。两种形态对 Little's law 的贡献同形，都抬高 L 的上限；诊断时关心的是 L 的实际值与需求值之差，与供给形态无关。
+
+max 判据隐含各资源相互独立：工作同时占用两类资源，时间下界取两者之大。在两资源、速率静态、一份工作经过两者的干净设定下，两两关系只有三种，枚举不重不漏：同时占用（独立）、依次占用（接力）、两条需求流共用同一部件（竞争）。三种关系的时间下界各有合成方式。
+
+资源竞争：两条需求流灌进同一物理部件，该部件的时间下界按需求量相加后除以速率。Axpby 转置组与连续组的末级缓存服务量相差 4.38 倍而完成时间只差 1.10 倍，说明该接口在两组运行中都留有富余；判断竞争中的部件是否成为限制，要把各需求方的速率加起来与该部件的能力比较。接近饱和时还要留一层余量：排队系统的等待时间在利用率趋向 1 时非线性上升，共享接口「加起来未超」与「已经贴住」对尾延迟的影响差别很大。竞争的原型是两条独立需求流。合并访存给出一个同构而结构不同的实例（`probes/week2/day3/2_mtl_cache_line_stride.mm`）：一拍 128 B 的有用需求在大 stride 下被拆进多条行，每条行的搬运只交付其中 4 B；速率上限不变（约 97 GB/s），有效流量被请求自身打包方式的副产品稀释，实测有效带宽 = 速率上限 ÷ n（n 为一拍覆盖的行数）。这里没有第二个独立需求方，归类是速率刻度加需求侧放大系数：与竞争同构，非原型。
+
+接力有两个亚种，判别时不能混。时间接力：工作必须完成一段才能开始下一段，时间下界是各段相加。Amdahl's law 描述的就是这个亚种：同一份工作内可并行部分与必须串行部分的比例，决定加速比的上限。容量接力：一个资源的容量经换算成为另一个资源的供给，每一环用 Little's law 把需求译成对下一环的需求，整条链的有效速率由最弱一环（min）决定。decode 的换算链就是这个亚种：带宽要求约 22 KB 在途，在途字节由线程挂住，可驻留线程数又受每线程寄存器与 SM 容量约束。两个亚种的合成规则不同：时间接力相加，容量接力取 min。
+
+四种合成方式按被合成的量选择：两个资源各有可重叠的时间下界就取大；两段工作的时间首尾相接就相加；两条需求灌进同一部件就把需求相加再与速率比较；一个资源的容量只是另一个资源的来源就取 min。把候选资源两两标清关系，才能选对该用的一种。
+
+这个枚举在干净设定下成立，边界有两处。多资源混合拓扑（比如某一环内部再含竞争）要递归套用标签，一句话的公式不再存在；服务速率随状态变化（缓存颠簸、温度降频、竞争者的存在本身改变速率）时，「每个资源各自一个速率」的前提松动，枚举随这个前提一起失效。
 
 资源压力与时间区间是两个问题。CPU 与 GPU 可以重叠工作，也可能同时等待依赖；未充分供给时，设备即使未满载也会使请求推进缓慢。讲义给出的短对话例子中，GPU 活跃约占墙钟八成，CPU 与 GPU 时间有重叠（`book/src/week2-profile-guided.md`，属于讲义案例）。要解释本机请求，还需本机相同工作负载的时间线。
 
@@ -228,10 +244,10 @@ embedding 按需解压则可能服务于常驻内存、初始化时间或每步�
 - `book/src/week2-profile-guided.md`：四视图、请求测量、重放、capture、混合队列与内联行归属案例。4B 数字属于讲义案例。
 - `docs/week2-day1-baseline.md`：本机基准（kv-cache 1742.20 prefill tok/s 与 34.20 decode tok/s、capacity-cache 1728.97 与 37.77）、四组重放输出（16540.6 / 5607.4 / 1174.6 / 473.9 µs）、workload 与 ±20% 波动。
 - `docs/week2-day1-profiler-walkthrough.md`：重放如何按形状重建、四组 builder、为什么轮转、为什么取中位数。
-- `docs/week2-bottleneck-ladder.md`：算术强度 `AI = M`、实测 3.22 TFLOPS 与 79.8 GB/s、比值 40.4 FLOP/字节、`max(搬运, 计算)` 判据及其边界。
+- `docs/week2-bottleneck-ladder.md`：算术强度 `AI = M`、实测 3.22 TFLOPS 与 79.8 GB/s、比值 40.4 FLOP/字节、`max(搬运, 计算)` 判据及其边界、Little's law 换算出的约 22 KB 在途字节判据与 DRAM 280 ns 实测。
 - `benches/profile_week2_kernels.py`：`benchmark_groups`（204-246），组计时含一次同步往返、轮转顺序、中位数的取舍。
 - `probes/week2/day1/5_replay_profiler_lab.py` 与 `probes/week2/day1/5_replay_profiler_lab.md`：短算子往返 112.83 µs、真实步 342.54 µs、重放总和 859.12 µs、35 段同步 12.05 倍及尺度扫描。本文采用其历史数表；关于固定开销可直接扣除的解释，按 `measure_floor()` 与计时代码重新限定。
 - `probes/week2/day2/step_timeline.py`：Python 侧 build/eval/sample 计时；其 eval 墙钟比例与 GPU 实际活跃比例需要区分。
 - `docs/evidence/axpby-counters/`、`docs/evidence/axpby-kernels/`、`docs/evidence/axpby-controls/`、`docs/metal-counter-investigation.md`：流量采样、单 kernel 捕获、A/B/C 控制实验及相应口径和复跑路径。
 - `book/src/appendix-performance.md`：证据台账的绑定条件（296-308），4B 的投影份额与 shader 排名（347-357，讲义给出）。
-- 延伸阅读：S. Williams, A. Waterman, D. Patterson, *Roofline: An Insightful Visual Performance Model for Multicore Architectures*, CACM 52(4), 2009；B. Gregg, *Systems Performance*, 2nd ed., 2020，USE 方法按资源检查利用率、饱和度与错误。本文中具体工程结论的依据为上述仓库记录与相应测量条件。
+- 延伸阅读：S. Williams, A. Waterman, D. Patterson, *Roofline: An Insightful Visual Performance Model for Multicore Architectures*, CACM 52(4), 2009；J. D. C. Little, *A Proof for the Queuing Formula: L = λW*, Operations Research 9(3), 1961；G. M. Amdahl, *Validity of the Single Processor Approach to Achieving Large Scale Computing Capabilities*, AFIPS Spring Joint Computer Conference, 1967；B. Gregg, *Systems Performance*, 2nd ed., 2020，USE 方法按资源检查利用率、饱和度与错误。本文中具体工程结论的依据为上述仓库记录与相应测量条件。
