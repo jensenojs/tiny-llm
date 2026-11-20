@@ -318,6 +318,8 @@ class Qwen3ModelWeek2:
         use_register_cached_rms_norm: bool | None = None,
         use_tiled_prefill_attention: bool | None = None,
     ):
+        checkpoint = canonical_week2_checkpoint(checkpoint)
+        self.checkpoint = checkpoint
         self.num_hidden_layers = mlx_model.args.num_hidden_layers
         self.use_mlx_quantized_linear = use_mlx_quantized_linear
         self.use_register_cached_rms_norm = use_register_cached_rms_norm
