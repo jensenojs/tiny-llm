@@ -110,6 +110,7 @@ def quantized_matmul(
     transpose_b: bool = False,
     use_simdgroup: bool = False,
     use_split_k: bool = False,
+    vanilla_version: int = 2,
 ) -> mx.array:
     # 扩展的 .so 只在跑过 build-ext 后存在。导入放在函数体里，
     # 模块导入时不要求它已构建。
@@ -161,6 +162,7 @@ mx.contiguous(t) 把底层重排成
         transpose_b,
         use_simdgroup,
         use_split_k,
+        vanilla_version,
     )
 
     # 按 a 原来的前导维还原，最后一维换成 K = b.shape()[0]。
@@ -284,10 +286,11 @@ def quantized_matmul_vanilla(
     a: mx.array,
     b: mx.array,
     transpose_b: bool = False,
+    vanilla_version: int = 2,
 ) -> mx.array:
     return quantized_matmul(
         scales, biases, group_size, bits, a, b, transpose_b,
-        use_simdgroup=False, use_split_k=False,
+        use_simdgroup=False, use_split_k=False, vanilla_version=vanilla_version,
     )
 
 

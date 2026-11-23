@@ -553,7 +553,170 @@ open -a Xcode capture-vanilla-k1024-dbg-x60/trace.gputrace
 
 上面两张表把矛盾落到了工作量上：一步里一个线程发 4 次取数、做一串运算，花 230 到 320 ns。这个点积每一步在业务上真正需要的新数据只有两样：一个新的激活 a[n]，和一个 4bit 码；scale 与 bias 每 128 步才换一组，4bit 码每 8 个共用一个字。按业务需要，一步该付的代价和代码实际付的代价之间有一段差，这段差有多大、能不能去掉，是下一步要回答的问题。
 
-能否在保持 vanilla「一线程一输出」结构的前提下去掉这段差，预测改动后每步时间会怎么变，再用扰动二的 N 扫描去测，都还没有做。当前的 matvec 早于这条推理写成，它改了线程组织，取数的重复在它里面还剩多少，也没有核对。
+能否在保持 vanilla「一线程一输出」结构的前提下去掉这段差，下一节「把重复取数提出循环」做了改写并实测。当前的 matvec 早于这条推理写成，它改了线程组织，取数的重复在它里面还剩多少，没有核对。
+
+## 把重复取数提出循环
+
+上一节数出第 1 版每一步执行 4 次取数，其中 packed 每 8 步才换一个字，scale 与 bias 每 128 步才换一组。两版循环体现在并列在 `src/extensions/src/quantized_matmul.metal` 里：`quantized_matmul_vanilla_w4a16_g128` 是第 1 版，Day 2 的逐 n 循环；`quantized_matmul_vanilla_w4a16_g128_v2` 是第 2 版。两版的编译产物、数值核对、每步时间、逐行代价、端到端吞吐分五小节记录。
+
+### 编译产物里的取数
+
+`probes/week2/day3/6_vanilla_air.py` 把工作区里的 `quantized_matmul.metal` 带调试行表（`-gline-tables-only`）编成 AIR（`xcrun metal -S -emit-llvm`）。编译器给每条指令记下它来自源码哪一行，脚本把这个出处换成源码原文写在指令前面，同一行连续的指令只写一次，不需要手写说明。产物在 `docs/evidence/day3-vanilla-air/`：`v1.ll`（第 1 版）、`v2.ll`（第 2 版）各含一个函数，`summary.txt` 是每个基本块的 device load 条数。IR 的读法写在 `.ll` 文件开头。
+
+```
+== v1 (quantized_matmul_vanilla_w4a16_g128) ==
+  block %34: 4 device load(s)  [loop header, exit when counter == %18]
+== v2 (quantized_matmul_vanilla_w4a16_g128_v2) ==
+  block %40: 2 device load(s)  [loop header, exit when counter == %20]    scale, bias
+  block %54: 1 device load(s)  [loop header, exit when counter == 16]     packed
+  block %65: 1 device load(s)  [loop header, exit when counter == 8]      a
+```
+
+第 1 版只有一个循环，四条 load 都在循环体里，每次迭代各执行一次。循环体（`v1.ll` 的 34 号块）：
+
+```
+  %35 = phi float [ 0.000000e+00, %20 ], [ %62, %34 ]
+  %36 = phi i32 [ 0, %20 ], [ %63, %34 ]
+  ; ── 源码第 68 行: uint32_t packed = b[k * words_per_row + n / 8];
+  %37 = lshr i32 %36, 3
+  %38 = add i32 %37, %23
+  %39 = zext i32 %38 to i64
+  %40 = getelementptr inbounds i32, i32 addrspace(1)* %3, i64 %39
+  %41 = load i32, i32 addrspace(1)* %40, align 4
+  ; ── 源码第 69 行: uint q = (packed >> (4 * (n % 8))) & 0xF;  // 0xF 就是 Python 的 mask
+  %42 = shl i32 %36, 2
+  %43 = and i32 %42, 28
+  %44 = lshr i32 %41, %43
+  %45 = and i32 %44, 15
+  ; ── 源码第 87 行: float w = float(q) * float(scales[k * groups_per_row + n / 128])
+  %46 = tail call float @air.convert.f.f32.u.i32(i32 %45) #6
+  %47 = lshr i32 %36, 7
+  %48 = add i32 %47, %24
+  %49 = zext i32 %48 to i64
+  %50 = getelementptr inbounds bfloat, bfloat addrspace(1)* %0, i64 %49
+  %51 = load bfloat, bfloat addrspace(1)* %50, align 2
+  %52 = fpext bfloat %51 to float
+  ; ── 源码第 88 行: + float(biases[k * groups_per_row + n / 128]);
+  %53 = getelementptr inbounds bfloat, bfloat addrspace(1)* %1, i64 %49
+  %54 = load bfloat, bfloat addrspace(1)* %53, align 2
+  %55 = fpext bfloat %54 to float
+  %56 = tail call float @llvm.fmuladd.f32(float %46, float %52, float %55)
+  ; ── 源码第 89 行: acc += float(a[m * N + n]) * w;
+  %57 = add i32 %36, %25
+  %58 = zext i32 %57 to i64
+  %59 = getelementptr inbounds bfloat, bfloat addrspace(1)* %2, i64 %58
+  %60 = load bfloat, bfloat addrspace(1)* %59, align 2
+  %61 = fpext bfloat %60 to float
+  %62 = tail call float @llvm.fmuladd.f32(float %61, float %56, float %35)
+  ; ── 源码第 60 行: for (int n = 0; n < N; ++n) {
+  %63 = add nuw nsw i32 %36, 1
+  %64 = icmp eq i32 %63, %18
+  br i1 %64, label %26, label %34
+```
+
+四条 load 的地址各自现算：packed 的下标是 `n >> 3` 加行首，scale 与 bias 的下标是 `n >> 7` 加行首，a 的下标是 n 加行首，两个移位都留在循环里。循环里只有两个 phi，携带的是 acc 和 n，没有任何指令把上一次迭代取回的值带到下一次迭代。
+
+第 2 版的内层循环（`v2.ll` 的 65 号块）：
+
+```
+  %66 = phi float [ %55, %54 ], [ %78, %65 ]
+  %67 = phi i32 [ 0, %54 ], [ %79, %65 ]
+  ; ── 源码第 161 行: const float q = float((packed >> (4 * s)) & 0xF);
+  %68 = shl nuw nsw i32 %67, 2
+  %69 = lshr i32 %60, %68
+  %70 = and i32 %69, 15
+  %71 = tail call float @air.convert.f.f32.u.i32(i32 %70) #6
+  ; ── 源码第 162 行: const float w = q * scale + bias;          // 与 Python 版 w = q*scale + bias 同式
+  %72 = tail call float @llvm.fmuladd.f32(float %71, float %46, float %49)
+  ; ── 源码第 163 行: acc += float(a_row[word * 8 + s]) * w;
+  %73 = add nuw nsw i32 %67, %61
+  %74 = zext i32 %73 to i64
+  %75 = getelementptr inbounds bfloat, bfloat addrspace(1)* %30, i64 %74
+  %76 = load bfloat, bfloat addrspace(1)* %75, align 2
+  %77 = fpext bfloat %76 to float
+  %78 = tail call float @llvm.fmuladd.f32(float %77, float %72, float %66)
+  ; ── 源码第 156 行: for (int s = 0; s < 8; ++s) {                 // 每步: 字里第 s 个码
+  %79 = add nuw nsw i32 %67, 1
+  %80 = icmp eq i32 %79, 8
+  br i1 %80, label %62, label %65
+```
+
+内层每步只剩一条 load，取的是 a。packed、scale、bias 的 load 分别在中层、外层的循环头里，一个线程各执行 `16 × groups_per_row` 次和 `groups_per_row` 次。
+
+这段读数的范围是这份 Metal AIR。AIR 是前端优化后的结果，GPU 驱动加载 metallib 时还会再编译一次，那一层的机器码 Apple 不公开。换成 CPU 结论会变：同一形状的循环用 Apple clang 21 在 `-O2` 下编译，汇编里每 128 个元素只剩 48 条取数（原始写法、关掉向量化时是 512 条），实测记录在仓库外笔记《循环中跨迭代重复取数的消除边界》。
+
+### 第 2 版的循环
+
+循环按数据换新的节奏拆成三层：外层按组 g 走，每组取一次 scale、bias；中层按字走，一组 16 个字，每个字取一次 packed；内层从寄存器里的 packed 解出 8 个码，每步只取一次 a。累加顺序仍是 n = 0..N−1，运算式不变。每步取数从 4 次降到 1 + 1/8 + 2/128 ≈ 1.14 次。
+
+模型默认派发第 2 版：`quantized_matmul.cpp` 的 vanilla 分支按 `vanilla_version` 选 kernel 名，默认 2。`quantized_matmul_vanilla(..., vanilla_version=1)` 走回第 1 版，只有对照探针 `probes/week2/day3/5_vanilla_step_scan.py` 用它。
+
+数值核对：先对 5 组形状（M/K/N 为 1/1024/640、1/1024/2560、1/1024/10240、4/512/2560、16/256/1024，seed 0）存下第 1 版的输出，两版重编后各自与它逐位比较，全部逐位相等。Day 2、Day 3 测试各 9 个通过，Day 4 测试 6 个通过。
+
+### 每步时间
+
+`probes/week2/day3/5_vanilla_step_scan.py` 固定 K=1024，扫 N，每步 =（耗时 − 调用开销）÷ N，50 轮取中位，两版在同一进程里走同一条派发路径各测一遍。调用开销约 0.2 ms，本身抖 0.02 ms，除到每步上在 N=640 处就是 30 ns，读数以 N ≥ 5120 为准。三次运行：
+
+| N | 第 1 版 | 第 2 版 |
+|---|---|---|
+| 5120 | 280 / 242 / 249 ns | 88 / 85 / 85 ns |
+| 10240 | 249 / 257 / 246 ns | 85 / 76 / 82 ns |
+
+完整的表在脚本的注释头里。每步从约 250 ns 降到约 83 ns，约 3 倍。改写前写下的预测是「如果时间主要花在等取数上，每步降到 60 到 80 ns，约三倍」，实测 76 到 88 ns，贴着预测区间的上沿。更早的两次单版测量（第 1 版约 240 ns，第 2 版约 86 ns）与这里的数一致。
+
+### 逐行代价
+
+两版各抓一次单 kernel 采样（K=1024、N=2560、60 次 dispatch、带调试行表）。第 1 版采于 2026-11-22，结果在 `docs/evidence/day3-vanilla-k1024-x60-source-costs/`；第 2 版采于 2026-11-23，结果在 `docs/evidence/day3-vanilla-rewrite-k1024-x60-source-costs/`。60 次 dispatch 的 pipeline 时间从 12.70 ms 降到 4.26 ms。两次采样时源文件的行号不同，下面按代码内容对照；占比按时间读，每步约 = 占比 × 该版每步时间（第 1 版取 230 ns，第 2 版取 86 ns）；指令数是归到这一行的静态机器指令条数。
+
+| 这一行在一步里做什么 | 第 1 版占比 | 每步约 | 指令数 | 第 2 版占比 | 每步约 | 指令数 |
+|---|---|---|---|---|---|---|
+| 解码：移位、掩码、转 float | 记在下一行 | | | 48.0% | 41 ns | 44 |
+| 取 scale、bias，w = q*scale + bias | 32.3% | 74 ns | 6 | 24.0% | 21 ns | 45 |
+| 取 a，转 float，乘 w，累加进 acc | 24.5% | 56 ns | 6 | 25.0% | 22 ns | 60 |
+| 循环控制与下标 | 24.4% | 56 ns | 9 | 2.1% | 2 ns | 16 |
+| 算字下标，取 packed | 18.0% | 41 ns | 3 | 0.3% | 0.3 ns | 2 |
+| 没有源码行的指令 | 0.9% | 2 ns | 11 | 0.5% | 0.4 ns | 18 |
+
+第 1 版里解码的指令被编译器归到了别的行，表里没有单独的一行。取 packed、scale、bias 的代价从合计约 50% 降到不足 1%。解码器报的静态指令数从 53 条涨到 213 条，第 2 版的三行主循环各挂四五十条指令；AIR 里最内层仍是 8 次的循环，静态指令数涨了四倍，推断是驱动那一层的编译把内层循环展开了，没有读到驱动产物，未核实。
+
+第 2 版现在最大的一行是解码，占 48%，折算每步约 41 ns，而尺子上一次整数或浮点运算是 2 到 3 ns。这个 41 ns 落在哪里，表本身给不出。采样落在哪条指令上，取决于 Apple 的采样器记的是正在执行的指令还是在等操作数的指令；`alu_cost` / `non_alu_cost` 两列的口径也还没有校准。尺子上量过的只有乘加链、整数乘加链和取数链，移位、掩码、整数转 float 这几种运算的单条代价没有单独量过。
+
+### 投影时间与端到端
+
+`profile_week2_kernels`（packed-weights decode 128，warmup 4，iterations 12）的 projections 类从 109259.2 µs（`week2-day3-attribution.json`，第 1 版）降到 40972.8 µs（`docs/evidence/day3-vanilla-rewrite-attribution.json`，第 2 版），2.7 倍。按每 token 约 316 MB 权重算，有效带宽从 3.0 GB/s 升到约 7.7 GB/s，离 roof 70 到 90 仍差约十倍。
+
+端到端用 `bench_course_progression --suite week2`，与 Day 2 基线同配置（input 128、output 129、prefill_logits last、warmup 2、repeats 2）：
+
+| checkpoint | Day 2 基线，第 1 版（`week2-day2-packed.json`） | 第 2 版（`docs/evidence/day3-vanilla-rewrite-e2e.json`） |
+|---|---|---|
+| packed-weights decode | 6.88 tok/s | 16.35 tok/s |
+| kv-cache decode（dense，未改） | 26.70 tok/s | 32.19 tok/s |
+
+没动过的 kv-cache 两次相差约 20%，说明机器状态在两次之间有漂移，跨日比较只看量级。同一次运行里 packed 与 dense 的比值从 0.26 升到 0.51：量化路径仍比 dense 慢一倍，权重字节却只有 dense 的 1/3.8。
+
+## 第 2 版的核心矛盾：硬件没有吃满
+
+第 2 版一步约 83 ns。把一步的 AIR 指令按尺子的数相加：最内层 65 号块共 16 条，去掉 2 个 phi 和 1 条跳转，剩 1 条取 a 和 12 条运算，运算按 2.0 到 3.3 ns、一次 L1 取数按 44 ns 算，合计 68 到 83 ns，与实测 76 到 88 ns 吻合。这个相加默认一步里的指令首尾相接，没有互相重叠，吻合支持它但不证明它。
+
+这笔相加回答了「83 ns 由什么构成」，没有回答「硬件为什么在做这点事时没有吃满」。同一份 60 次 dispatch 的采样 trace（K=1024、N=2560，第 1 版采于 2026-11-22，第 2 版采于 2026-11-23），用 `gpudebug` 读时间线上的整段读数：
+
+| counter | 第 1 版 | 第 2 版 |
+|---|---|---|
+| GPU Bandwidth | 0.38 GiB/s | 0.60 GiB/s |
+| ALU Utilization | 30.26% | 31.37% |
+| Instruction Throughput Limiter | 77.32% | 95.59% |
+| Instruction Throughput Utilization | 22.12% | 17.06% |
+| Integer and Complex Limiter | 56.93% | 96.17% |
+| Integer and Complex Utilization | 37.24% | 48.84% |
+| Kernel Occupancy | 93.94% | 27.24% |
+
+读数的范围是整段时间线，包含 dispatch 之间的空档，也只采样了部分核，所以 GPU Bandwidth 的绝对值（不到 1 GiB/s）与前面端到端折算的约 7.7 GB/s 不可比，只能在这两份同口径的 trace 之间比较。
+
+两份读数里带宽离 roof 都差两个数量级，ALU Utilization 都停在 30% 出头。第 2 版的 Instruction Throughput Limiter 升到 95.59%，Utilization 却降到 17.06%：按 Apple 对两个名字的定义字面读，指令几乎总在被尝试处理，真正被处理的时间只有六分之一。这与第 1 版的形状相同，只是落差更大。第 2 版的取数少了很多，带宽、ALU、指令处理三条线却都没有被填满，这就是眼下要追的矛盾。
+
+第 2 版的 Kernel Occupancy 从 93.94% 降到 27.24%，两版派发的几何相同，这个变化没有解释。它是这次读数里唯一与第 1 版差别很大的量，原因未查。
+
+这几个读数只说明「没有吃满」。它们不指出哪一处限制了发射，指出这一点需要一个在不同解释下取值不同、且独立于这些整机读数的观测量，目前没有选定。
 
 ## 当前实现的位置
 
@@ -565,19 +728,24 @@ open -a Xcode capture-vanilla-k1024-dbg-x60/trace.gputrace
 
 参考实现作为黑盒，不打开、不照抄、不作为理由。
 
-到 2026-11-23 为止，vanilla 的问题收窄到上一节的矛盾：数据全在缓存里，一步仍要 230 到 320 ns，按尺子一步该花的时间远小于此。往下追的顺序：
+到 2026-11-23 为止，vanilla 的第 2 版把一步从约 250 ns 降到约 83 ns，有效带宽约 7.7 GB/s，离 roof 仍差约十倍。还没有解释的是两处：解码那一行（移位、掩码、转 float）占 48%，折算每步约 41 ns，而尺子上一次运算 2 到 3 ns；一步里只剩一次取 a 和十几条运算，合计仍要 83 ns。往下追的顺序：
 
-1. 对照业务需要，回答上一节的矛盾该不该成立：一步真正需要的取数与运算是多少，代码实际付了多少，差出来的部分在硬件上花了多少时间。改 kernel 结构的实验在这一步之后提出，每个实验事先写下对每步时间的预测，用扰动二的 N 扫描检验。
-2. 读出 Shader Execution History 里黄、灰条纹的状态名和时间轴口径，看一个线程在一步里处于执行还是等待。这一步要真实鼠标悬停，由人来做。
-3. 需要把一行的代价再拆成两类时，先校准 `alu_cost` / `non_alu_cost` 的口径：用 `mx.fast.metal_kernel` 写只做相互依赖的乘加、只做相互依赖的取数两个 kernel，走同一套 `start_capture` 与采样流程，看它们的代价分别落进哪一列。
+1. 给尺子补上缺的几格：移位、掩码、整数转 float 的单条代价，做法同 `probes/week2/day2/6_mtl_latency_chase.mm` 里的乘加链。
+2. 校准逐行代价的口径：用 `mx.fast.metal_kernel` 写只做相互依赖的乘加、只做相互依赖的取数两个 kernel，走同一套 `start_capture` 与采样流程，看采样落在哪一行、`alu_cost` / `non_alu_cost` 各装什么。解码那一行的 41 ns 要等这一步之后才能解读。
+3. 读出 Shader Execution History 里黄、灰条纹的状态名和时间轴口径，看一个线程在一步里处于执行还是等待。这一步要真实鼠标悬停，由人来做。
 
-探针 kernel 放在 `probes/`，vanilla 原件不动。任何对正式 kernel 的修改落地后回跑 `profile-week2-kernels`，确认 projections 类下降、端到端 decode 跟着上去。
+上一节的矛盾（带宽、ALU、指令处理三条线都没有填满）需要一个独立于整机读数的观测量，选哪一个由推理决定，这里不预设。
+
+每个改 kernel 的实验事先写下对每步时间的预测，用 N 扫描检验；落地后回跑 `profile-week2-kernels` 与 `bench_course_progression`，确认 projections 下降、端到端 decode 跟着上去。
 
 ## 待验证 / 未知
 
-- 带宽分解模型在 vanilla 上是否成立：2026-11-22 的扰动三显示每步时间与数据所在层级无关，「每步等一次 DRAM 往返」已被推翻；一步 230 到 320 ns 由什么构成：逐行占比已换算到每行纳秒，一行内取数与运算各占多少未拆。
+- 带宽分解模型在 vanilla 上是否成立：2026-11-22 的扰动三显示每步时间与数据所在层级无关，「每步等一次 DRAM 往返」已被推翻；一步 230 到 320 ns 由什么构成：第 2 版去掉重复取数后降到约 83 ns（约 3 倍）；剩下的 83 ns 中解码一行占 48%，它与尺子上几纳秒一次运算之间的差，未解释。
 - 一步里的四次取数在硬件上是否依次等待：推断，未直接测。
-- 第 51 行循环控制挂 9 条指令、占 24.4%，这些指令是什么、第 60 行的移位掩码被归到了哪一行：未看编译产物。
+- 第 1 版采样里循环控制那一行（源码只有 `for (int n = 0; n < N; ++n)`）挂 9 条机器指令、占 24.4%，解码的移位掩码被归到了别的行：驱动生成的机器码看不到。AIR 里一步是 4 条取数加 26 条其他指令（含 2 个 phi 和跳转），和这 9 条对不上。
+- 采样落在哪条指令上，是正在执行的指令还是在等操作数的指令：未校准。
+- 尺子上移位、掩码、整数转 float 的单条代价：未量，现在只有乘加链、整数乘加链和取数链。
+- 第 2 版的静态指令数从 53 条涨到 213 条，是否因为驱动把内层循环展开：未核实。
 - Shader Execution History 里黄、灰条纹对应的线程状态，以及时间轴 0–100% 的口径：未读。
 - x≠0 的线程按代码在循环前返回，执行历史里却有条纹：未解释。
 - 逐行代价中 `alu_cost` 是否包含等操作数的时间：Apple 定义未核实。

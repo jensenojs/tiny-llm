@@ -12,14 +12,21 @@ void load_library(const char *path);
 // Week 2, Day 2: implement the wrapper and the initial vanilla path.
 // Week 2, Day 3: add the decode matvec branch to the same operator.
 // Week 2, Day 4: extend the same interface with SIMD-matrix scheduling.
+//
+// vanilla_version: 走 vanilla 分支 (use_simdgroup 为假) 时派发哪一版循环体。
+// 1 = quantized_matmul_vanilla_w4a16_g128 (Day 2 原写法), 2 = _v2 (三层循环)。
+// 默认 2, 模型路径不传这个参数。1 只给 probes/week2/day3/5_vanilla_step_scan.py
+// 做两版对照用; 两版的差别见 metal 里两个 kernel 上方的注释。
 mx::array quantized_matmul(const mx::array &scales, const mx::array &biases, const int group_size, const int bits,
                            const mx::array &a, const mx::array &b, const bool transpose_b,
-                           const bool use_simdgroup = true, const bool use_split_k = false, mx::StreamOrDevice s = {});
+                           const bool use_simdgroup = true, const bool use_split_k = false,
+                            const int vanilla_version = 2, mx::StreamOrDevice s = {});
 
 class QuantizedMatmul : public mx::Primitive {
 public:
-    QuantizedMatmul(mx::Stream stream, bool use_simdgroup, bool use_split_k)
-        : mx::Primitive(stream), use_simdgroup_(use_simdgroup), use_split_k_(use_split_k) {}
+    QuantizedMatmul(mx::Stream stream, bool use_simdgroup, bool use_split_k, int vanilla_version)
+        : mx::Primitive(stream), use_simdgroup_(use_simdgroup), use_split_k_(use_split_k),
+          vanilla_version_(vanilla_version) {}
 
     void eval_cpu(const std::vector<mx::array> &inputs, std::vector<mx::array> &outputs) override;
     void eval_gpu(const std::vector<mx::array> &inputs, std::vector<mx::array> &outputs) override;
@@ -32,6 +39,7 @@ public:
 private:
     bool use_simdgroup_;
     bool use_split_k_;
+    int vanilla_version_;
 };
 
 // Week 3, Day 4: replace the readable selected-row lookup with one extension dispatch.

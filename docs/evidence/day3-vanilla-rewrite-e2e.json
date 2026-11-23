@@ -1,0 +1,113 @@
+{
+  "schema_version": 3,
+  "peak_mlx_scope": "MLX allocator peak bytes since reset immediately before each measured request; after model load and warmup, including resident model allocation; not a baseline-subtracted increment or physical RAM. Synchronization, reset and peak query are outside request clocks.",
+  "source": {
+    "commit": "40acf911da507140a3d77709388c24e830448025",
+    "tree": "93bd115137d0930b40e78d598ca750a3a1540dee",
+    "tracked_dirty": true
+  },
+  "host": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "python_version": "3.10.18",
+    "mlx_version": "0.32.4",
+    "hardware": {
+      "machine_name": "MacBook Pro",
+      "machine_model": "Mac16,1",
+      "chip_type": "Apple M4",
+      "cpu_cores": "proc 10:0:4:6",
+      "gpu_model": "Apple M4",
+      "gpu_cores": "10",
+      "physical_memory": "16 GB"
+    }
+  },
+  "workload": {
+    "model": "qwen3-0.6b",
+    "input_tokens": 128,
+    "output_tokens": 129,
+    "seed": 0,
+    "prompt_rule": "synthetic-token-ids",
+    "prefill_logits": "last",
+    "warmup": 2,
+    "repeats": 2,
+    "request_elapsed_scope": "sum of full request wall times, including cache/input setup and release; excluding allocator instrumentation and progress reporting"
+  },
+  "workload_id": "6abc104450d6f24e08893336b1393ca11d3e96aa5ded81c7bc06528860e7ebbf",
+  "configuration": {
+    "model": "qwen3-0.6b",
+    "solution": "tiny_llm",
+    "suite": "week2",
+    "device": "gpu",
+    "input_len": 128,
+    "output_len": 129,
+    "warmup": 2,
+    "repeats": 2,
+    "seed": 0,
+    "prefill_logits": "last",
+    "offline": true,
+    "cooldown_seconds": 0.0,
+    "variants": [
+      "week2-packed-weights",
+      "week2-kv-cache"
+    ]
+  },
+  "execution_order": [
+    [
+      "week2-packed-weights",
+      "week2-kv-cache"
+    ],
+    [
+      "week2-kv-cache",
+      "week2-packed-weights"
+    ]
+  ],
+  "results": {
+    "week2-packed-weights": {
+      "label": "2.2 Keep W4 packed",
+      "samples": [
+        {
+          "prefill": 412.95,
+          "decode": 15.14,
+          "output": 14.72,
+          "peak_mlx_bytes": 1026528668
+        },
+        {
+          "prefill": 347.33,
+          "decode": 17.56,
+          "output": 16.84,
+          "peak_mlx_bytes": 1026528668
+        }
+      ],
+      "median": {
+        "prefill": 380.14,
+        "decode": 16.35,
+        "output": 15.780000000000001,
+        "peak_mlx_bytes": 1026528668.0
+      }
+    },
+    "week2-kv-cache": {
+      "label": "2.1 Reuse the prefix",
+      "samples": [
+        {
+          "prefill": 1594.16,
+          "decode": 31.55,
+          "output": 31.17,
+          "peak_mlx_bytes": 2232751574
+        },
+        {
+          "prefill": 1629.59,
+          "decode": 32.82,
+          "output": 32.42,
+          "peak_mlx_bytes": 2232751574
+        }
+      ],
+      "median": {
+        "prefill": 1611.875,
+        "decode": 32.185,
+        "output": 31.795,
+        "peak_mlx_bytes": 2232751574.0
+      }
+    }
+  }
+}

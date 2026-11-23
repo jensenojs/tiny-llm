@@ -59,7 +59,10 @@ namespace {
 // inputs 的顺序被 eval_gpu 按下标取用，固定为 {scales, biases, a, b}。
 mx::array quantized_matmul(const mx::array &scales, const mx::array &biases, int group_size, int bits,
                            const mx::array &a, const mx::array &b, bool transpose_b, bool use_simdgroup,
-                           bool use_split_k, mx::StreamOrDevice s) {
+                           bool use_split_k, int vanilla_version, mx::StreamOrDevice s) {
+    if (vanilla_version != 1 && vanilla_version != 2) {
+        throw std::runtime_error("quantized_matmul: vanilla_version must be 1 or 2");
+    }
     if (scales.dtype() != mx::bfloat16 && scales.dtype() != mx::float16) {
         throw std::runtime_error("quantized_matmul: scales must be bf16 or f16");
     }
@@ -116,7 +119,7 @@ mx::array quantized_matmul(const mx::array &scales, const mx::array &biases, int
     // to_stream 把 variant 规约成 Stream：monostate 取当前线程的默认流，
     // Device 取该设备在本线程上的默认流，Stream 原样返回。
     return mx::array(out_shape, a.dtype(),
-                     std::make_shared<QuantizedMatmul>(mx::to_stream(s), use_simdgroup, use_split_k),
+                     std::make_shared<QuantizedMatmul>(mx::to_stream(s), use_simdgroup, use_split_k, vanilla_version),
                      {scales, biases, a, b});
 }
 
@@ -178,7 +181,12 @@ void QuantizedMatmul::eval_gpu(const std::vector<mx::array> &inputs, std::vector
         return;
     }
 
-    auto kernel = d.get_kernel("quantized_matmul_vanilla_w4a16_g128", library);
+    // 两版循环体并列编在 metallib 里 (见 metal 注释): 第 1 版逐 n 一层循环,
+    // 第 2 版按数据换新的节奏分三层。模型走第 2 版; 第 1 版留着做对照,
+    // probes/week2/day3/5_vanilla_step_scan.py 把两版放在同一张表里量。
+    const char *kernel_name = vanilla_version_ == 1 ? "quantized_matmul_vanilla_w4a16_g128"
+                                                    : "quantized_matmul_vanilla_w4a16_g128_v2";
+    auto kernel = d.get_kernel(kernel_name, library);
 
     auto &compute_encoder = mx::metal::get_command_encoder(s);
     compute_encoder.set_compute_pipeline_state(kernel);

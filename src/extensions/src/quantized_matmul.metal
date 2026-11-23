@@ -29,6 +29,15 @@ using namespace metal;
 // 槽位契约与 quantized_matmul.cpp 的 eval_gpu 一一对应:
 //   数组 0 scales / 1 biases / 2 a / 3 b, 输出 4, 标量 5 M / 6 N / 7 K.
 // dispatch 的 x 维沿 m、y 维沿 k, 组数向上取整, 越界线程直接返回。
+//
+// 循环体有两版, 上下并列, 参数表相同。每版上方只写它做了什么;
+// 实测数字放在各自函数的下方, 读完循环再对照。
+//   quantized_matmul_vanilla_w4a16_g128      第 1 版 (Day 2): 逐 n 一层循环
+//   quantized_matmul_vanilla_w4a16_g128_v2   第 2 版: 按数据换新的节奏分三层
+// 模型默认派发第 2 版: quantized_matmul.cpp 的 vanilla 分支按 vanilla_version 选 kernel 名。
+
+// 第 1 版: 逐 n 一层循环。每一步重新定位 n 住在哪个字、属于哪一组, 再取四次:
+// packed、scale、bias、a。四个地址只由 n、k、m 算出。
 kernel void quantized_matmul_vanilla_w4a16_g128(
     device const bfloat16_t* scales [[buffer(0)]],
     device const bfloat16_t* biases [[buffer(1)]],
@@ -64,7 +73,7 @@ kernel void quantized_matmul_vanilla_w4a16_g128(
          *        行0      行1      行2
          *  行 1 的行首 = 1 * 2 = 2
          *  第 k 行里，第 n 个 4bit 码住在第 n/8 个字里（每个字装 8 个码），在这个字里是第 n%8 个槽。合起来，地址是 k*words_per_row + n/8。
-         *  在字里取码时，槽 s (通过余数去取)占第 4s 到第 4s+3 位，低位在前。>> (4*s) 把这 4 位挪到最低位，& 0xF 把其余位清零：
+         *  在字里取码时，槽 s (通过余数去取)占第 4s 到 4s+3 位，低位在前。>> (4*s) 把这 4 位挪到最低位，& 0xF 把其余位清零：
          *  packed = 0x87654321
          *  槽:       7 6 5 4 3 2 1 0
          *  s=0: 0x87654321 & 0xF          = 1
@@ -81,6 +90,115 @@ kernel void quantized_matmul_vanilla_w4a16_g128(
     }
     out[m * K + k] = bfloat16_t(acc);
 }
+
+// 第 1 版实测 (M4, macOS 27.2.1, MLX 0.32.4)。
+//
+// 编译产物 (AIR, xcrun metal -S -emit-llvm): 循环只有一个基本块, 里面 4 条
+// device load, 每次迭代各执行一次。packed 的地址是 n>>3, scale、bias 的地址是
+// n>>7, 两个移位都在循环里算。scale 与 bias 共用同一个下标, 取数仍是两条。
+// 产物: docs/evidence/day3-vanilla-air/v1.ll, 每条指令前标着它来自哪一行源码。
+//
+// 每步时间 (K=1024, 每步 = (耗时 - 调用开销) / N, 50 轮中位): 约 250 ns (N>=5120, 三次并排实测 242 到 280 ns)。
+//
+// 逐行代价 (单 kernel 采样, K=1024、N=2560、60 次 dispatch, 2026-11-22;
+// 占比按时间读, 每步约 = 占比 x 230 ns; 指令数是归到这一行的静态机器指令条数):
+//
+//   这一行在一步里做什么                          占比     每步约   指令数
+//   取 scale, q 与 scale 转 float, 相乘           27.2%    62 ns     4
+//   取 a, 转 float, 乘 w, 累加进 acc              24.5%    56 ns     6
+//   n < N 比较, ++n, 跳回循环头                   24.4%    56 ns     9
+//   算字下标 n/8, 取 packed                       18.0%    41 ns     3
+//   取 bias, 转 float, 相加                        5.1%    12 ns     2
+//   没有源码行的编译器指令                          0.9%     2 ns    11
+//
+// 证据: docs/evidence/day3-vanilla-k1024-x60-source-costs/source-costs.csv。
+// 一行里取数与运算各占多少, 这张表没有拆。
+
+// 第 2 版: 循环按数据换新的节奏分三层。
+// 第 n 个码住在第 n/8 个字的第 n%8 个槽; 第 n 个元素属于第 n/128 组。
+// 所以 packed 每 8 步才换一个字, scale/bias 每 128 步才换一组, 只有 a 每步都是新的。
+// 外层每组取一次 scale/bias, 中层每个字取一次 packed, 内层从寄存器里的 packed
+// 解出 8 个码, 每步只取 a 一次。累加顺序仍是 n = 0..N-1, 与第 1 版相同。
+kernel void quantized_matmul_vanilla_w4a16_g128_v2(
+    device const bfloat16_t* scales [[buffer(0)]],
+    device const bfloat16_t* biases [[buffer(1)]],
+    device const bfloat16_t* a      [[buffer(2)]],
+    device const uint32_t*  b       [[buffer(3)]],
+    device bfloat16_t*      out     [[buffer(4)]],
+    constant int& M [[buffer(5)]],
+    constant int& N [[buffer(6)]],
+    constant int& K [[buffer(7)]],
+    uint2 tid [[thread_position_in_grid]])
+{
+    uint m = tid.x;
+    uint k = tid.y;
+    if (m >= uint(M) || k >= uint(K)) return;
+
+    const int words_per_row  = N / 8;    // b 每行的 uint32 数, 8 个 4bit 码一个字
+    const int groups_per_row = N / 128;  // scales/biases 每行的组数, 128 个元素一组
+
+    // 第 k 行的行首。b、scales、biases 都是 K 行的表摊平成一维, 行首 = k * 行长;
+    // a 是 M 行, 行首 = m * N。缩小来看, N=16、K=3, 每行 2 个字:
+    //   b:  [ w0  w1 | w2  w3 | w4  w5 ]
+    //         行0      行1      行2        行 1 的行首 = 1 * 2 = 2
+    const device uint32_t*   b_row = b + k * words_per_row;
+    const device bfloat16_t* s_row = scales + k * groups_per_row;
+    const device bfloat16_t* z_row = biases + k * groups_per_row;
+    const device bfloat16_t* a_row = a + m * N;
+
+    float acc = 0.0f;
+    for (int g = 0; g < groups_per_row; ++g) {            // 每 128 步: 一组
+        const float scale = float(s_row[g]);
+        const float bias  = float(z_row[g]);
+        for (int wi = 0; wi < 16; ++wi) {                 // 每 8 步: 一组 128 个码 = 16 个字
+            const int word = g * 16 + wi;
+            const uint32_t packed = b_row[word];
+            for (int s = 0; s < 8; ++s) {                 // 每步: 字里第 s 个码
+                // 槽 s 占第 4s 到 4s+3 位, 低位在前。>> (4*s) 挪到最低位, & 0xF 清掉其余位:
+                //   packed = 0x87654321, 槽 7..0 依次是 8..1
+                //   s=0: 0x87654321 & 0xF = 1;  s=2: (0x87654321 >> 8) & 0xF = 3
+                // 对照 quantize.py: Python 版用 shifts = [0,4,...,28] 广播, 一次解开整个数组。
+                const float q = float((packed >> (4 * s)) & 0xF);
+                const float w = q * scale + bias;          // 与 Python 版 w = q*scale + bias 同式
+                acc += float(a_row[word * 8 + s]) * w;
+            }
+        }
+    }
+    out[m * K + k] = bfloat16_t(acc);
+}
+
+// 第 2 版实测 (与第 1 版同机同条件)。
+//
+// 编译产物 (AIR): 三个循环头各挂自己的取数。最外层每组 2 条 (scale、bias),
+// 中层每 8 步 1 条 (packed), 最内层每步 1 条 (a)。
+// 产物: docs/evidence/day3-vanilla-air/v2.ll, 每条指令前标着它来自哪一行源码。
+//
+// 数值: 5 组形状 (M/K/N = 1/1024/640、1/1024/2560、1/1024/10240、4/512/2560、
+// 16/256/1024, seed 0) 的输出与第 1 版逐位相等。
+//
+// 每步时间 (同上条件): 约 83 ns (N>=5120, 三次并排实测 76 到 88 ns)。
+//
+// 逐行代价 (同条件采样, 2026-11-23; 每步约 = 占比 x 86 ns):
+//
+//   这一行在一步里做什么                          占比     每步约   指令数
+//   解码: 移位, 掩码, 转 float                    48.0%    41 ns    44
+//   取 a, 转 float, 乘 w, 累加进 acc              25.0%    22 ns    60
+//   q * scale + bias                             24.0%    21 ns    43
+//   中层循环控制                                  1.3%     1 ns     5
+//   取 packed                                     0.3%    0.3 ns     2
+//   取 scale, 取 bias                            ~0        ~0      1, 1
+//
+// 证据: docs/evidence/day3-vanilla-rewrite-k1024-x60-source-costs/source-costs.csv。
+// 解码器报的静态指令数从 53 条涨到 213 条; AIR 里最内层仍是 8 次的循环。
+//
+// 往上两层:
+//   60 次 dispatch 的 pipeline 时间   12.70 ms -> 4.26 ms
+//   projections (decode 128)        109.3 ms -> 41.0 ms
+//   有效带宽                          3.0 -> 约 7.7 GB/s
+//   e2e decode (in 128 / out 129)    6.88 -> 16.35 tok/s
+// 口径与未解释的部分见 docs/day3-kernel-deep-dive.md「把重复取数提出循环」。
+// 复现: probes/week2/day3/5_vanilla_step_scan.py (两版并排测每步时间),
+//       probes/week2/day3/6_vanilla_air.py (编成 AIR, 指令前穿插源码行)。
 
 // 还是 N=1024、128 个字、32 个 lane、每 lane 4 个字。只看第 0 拍（每个 lane 拿自己的第 1 个字）：
 // 跳着拿 (当前 kernel: word = lane; word += 32)
