@@ -4,3 +4,7 @@
   block %40: 2 device load(s)  [loop header, exit when counter == %20]
   block %54: 1 device load(s)  [loop header, exit when counter == 16]
   block %65: 1 device load(s)  [loop header, exit when counter == 8]
+== v3 (quantized_matmul_vanilla_w4a16_g128_v3) ==
+  block %40: 2 device load(s)  [loop header, exit when counter == %20]
+  block %54: 1 device load(s)  [loop header, exit when counter == 16]
+  block %65: 1 device load(s)  [loop header, exit when counter == 8]

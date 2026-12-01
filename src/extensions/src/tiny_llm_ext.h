@@ -14,13 +14,13 @@ void load_library(const char *path);
 // Week 2, Day 4: extend the same interface with SIMD-matrix scheduling.
 //
 // vanilla_version: 走 vanilla 分支 (use_simdgroup 为假) 时派发哪一版循环体。
-// 1 = quantized_matmul_vanilla_w4a16_g128 (Day 2 原写法), 2 = _v2 (三层循环)。
-// 默认 2, 模型路径不传这个参数。1 只给 probes/week2/day3/5_vanilla_step_scan.py
-// 做两版对照用; 两版的差别见 metal 里两个 kernel 上方的注释。
+// 1 = quantized_matmul_vanilla_w4a16_g128 (Day 2 原写法), 2 = _v2 (三层循环),
+// 3 = _v3 (第 2 版的解码改用按位或加浮点减法), 4 = _v4 (第 3 版循环体对调 x/y 绑定)。
+// 默认 4, 模型路径不传这个参数。1/2/3 留作对照组, 差别见 metal 里各 kernel 上方注释。
 mx::array quantized_matmul(const mx::array &scales, const mx::array &biases, const int group_size, const int bits,
                            const mx::array &a, const mx::array &b, const bool transpose_b,
                            const bool use_simdgroup = true, const bool use_split_k = false,
-                            const int vanilla_version = 2, mx::StreamOrDevice s = {});
+                            const int vanilla_version = 4, mx::StreamOrDevice s = {});
 
 class QuantizedMatmul : public mx::Primitive {
 public:

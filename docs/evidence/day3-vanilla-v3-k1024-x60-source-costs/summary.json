@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "profile_kind": "saved-capture-source-costs",
+  "capture": "/Users/oujinsai/Projects/tiny-llm/capture-v3-k1024-dbg-x60b/trace.gputrace",
+  "tested_with": "macOS 27.0.1 arm64, Xcode 27.2, Python 3.12.13",
+  "private_Apple_API": true,
+  "framework_sha256": "c6e5ace8bba6fd77c31b5854b782a238b4529247a7feadaa8a1ada269f401b60",
+  "decoder_sha256": "197484d0a058ff34af7e8670b1e5ba580cb6a273e04fc63491d189583a1776f3",
+  "new_capture_or_GPU_replay": false,
+  "source_text_exported": false,
+  "units": "weighted instruction cost, not literal cycles or request-time percentages",
+  "inline_limit": "inclusive rows overlap; do not add them; outer-callsite plus unmapped cost is additive",
+  "instruction_sites": "static mapped sites, not dynamic execution counts",
+  "sources": {
+    "available": false,
+    "reason": "no source sidecar manifest"
+  },
+  "pipeline_timings": [
+    {
+      "object_id": 8,
+      "shader_functions": [
+        "quantized_matmul_vanilla_w4a16_g128_v3"
+      ],
+      "time_ns": 2689250,
+      "compute_time_ns": 2689250
+    }
+  ],
+  "unmapped_costs": [
+    {
+      "binary_index": 0,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 1,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 2,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 3,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 4,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 5,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 6,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 7,
+      "weighted_cost": 0.002707844215962438
+    },
+    {
+      "binary_index": 8,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 9,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 10,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 11,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 12,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 13,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 14,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 15,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 16,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 17,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 18,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 19,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 20,
+      "weighted_cost": 0.0
+    },
+    {
+      "binary_index": 21,
+      "weighted_cost": 0.0
+    }
+  ]
+}

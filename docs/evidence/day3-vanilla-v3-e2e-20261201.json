@@ -1,0 +1,87 @@
+{
+  "schema_version": 3,
+  "peak_mlx_scope": "MLX allocator peak bytes since reset immediately before each measured request; after model load and warmup, including resident model allocation; not a baseline-subtracted increment or physical RAM. Synchronization, reset and peak query are outside request clocks.",
+  "source": {
+    "commit": "e69ba18bddf1498cc65d3a70990887c8f772cb52",
+    "tree": "3e9cc570c4e04820bcb43cdcd72dd778e96aa1c2",
+    "tracked_dirty": true
+  },
+  "host": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "python_version": "3.10.18",
+    "mlx_version": "0.32.4",
+    "hardware": {
+      "machine_name": "MacBook Pro",
+      "machine_model": "Mac16,1",
+      "chip_type": "Apple M4",
+      "cpu_cores": "proc 10:0:4:6",
+      "gpu_model": "Apple M4",
+      "gpu_cores": "10",
+      "physical_memory": "16 GB"
+    }
+  },
+  "workload": {
+    "model": "qwen3-0.6b",
+    "input_tokens": 128,
+    "output_tokens": 129,
+    "seed": 0,
+    "prompt_rule": "synthetic-token-ids",
+    "prefill_logits": "last",
+    "warmup": 2,
+    "repeats": 2,
+    "request_elapsed_scope": "sum of full request wall times, including cache/input setup and release; excluding allocator instrumentation and progress reporting"
+  },
+  "workload_id": "6abc104450d6f24e08893336b1393ca11d3e96aa5ded81c7bc06528860e7ebbf",
+  "configuration": {
+    "model": "qwen3-0.6b",
+    "solution": "tiny_llm",
+    "suite": "week2",
+    "device": "gpu",
+    "input_len": 128,
+    "output_len": 129,
+    "warmup": 2,
+    "repeats": 2,
+    "seed": 0,
+    "prefill_logits": "last",
+    "offline": true,
+    "cooldown_seconds": 0.0,
+    "variants": [
+      "week2-packed-weights"
+    ]
+  },
+  "execution_order": [
+    [
+      "week2-packed-weights"
+    ],
+    [
+      "week2-packed-weights"
+    ]
+  ],
+  "results": {
+    "week2-packed-weights": {
+      "label": "2.2 Keep W4 packed",
+      "samples": [
+        {
+          "prefill": 486.16,
+          "decode": 27.24,
+          "output": 25.99,
+          "peak_mlx_bytes": 1026528668
+        },
+        {
+          "prefill": 502.5,
+          "decode": 26.7,
+          "output": 25.55,
+          "peak_mlx_bytes": 1026528668
+        }
+      ],
+      "median": {
+        "prefill": 494.33000000000004,
+        "decode": 26.97,
+        "output": 25.77,
+        "peak_mlx_bytes": 1026528668.0
+      }
+    }
+  }
+}

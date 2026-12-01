@@ -1,0 +1,5 @@
+M=128 K=1024 N=3072, 全部线程组 (32, 32), batch10 GPU 时间戳中位数 (20 样本):
+  v3_base          :   3069.5 us
+  v3_a_coalesced   :   1810.1 us
+  v3_a_broadcast   :   1300.5 us
+  v4_base          :   1360.6 us

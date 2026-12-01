@@ -33,9 +33,9 @@ NB_MODULE(_ext, m) {
       )");
 
     // Week 2, Day 2. Day 3 extends the schedule behind this stable binding.
-    // vanilla_version 只在对照两版 vanilla 循环体时传 (见 tiny_llm_ext.h), 默认 2。
+    // vanilla_version 只在对照各版 vanilla 时传 (见 tiny_llm_ext.h), 默认 4。
     m.def("quantized_matmul", &tiny_llm_ext::quantized_matmul, "scales"_a, "biases"_a, "group_size"_a, "bits"_a, "a"_a,
-          "b"_a, "transpose_b"_a = false, "use_simdgroup"_a = true, "use_split_k"_a = false, "vanilla_version"_a = 2,
+          "b"_a, "transpose_b"_a = false, "use_simdgroup"_a = true, "use_split_k"_a = false, "vanilla_version"_a = 4,
           "stream"_a = nb::none());
 
     // Week 3, Day 4. Earlier checkpoints keep the readable selected-row lookup.

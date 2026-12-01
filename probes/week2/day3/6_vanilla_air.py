@@ -1,10 +1,11 @@
-"""把 vanilla 两版 kernel 编成 LLVM IR (AIR), 每条指令前面标出它来自哪一行源码。
+"""把 vanilla 各版 kernel 编成 LLVM IR (AIR), 每条指令前面标出它来自哪一行源码。
 
 跑法 (仓库根目录): .venv/bin/python probes/week2/day3/6_vanilla_air.py [输出目录]
 产物 (默认 docs/evidence/day3-vanilla-air/):
   v1.ll       第 1 版 quantized_matmul_vanilla_w4a16_g128   的 IR, 穿插源码行
   v2.ll       第 2 版 quantized_matmul_vanilla_w4a16_g128_v2 的 IR, 穿插源码行
-              (以后有 v3、v4, 在下面的 FUNCS 里加一行即可)
+  v3.ll       第 3 版 quantized_matmul_vanilla_w4a16_g128_v3 的 IR, 穿插源码行
+              (以后有 v4, 在下面的 FUNCS 里加一行即可; 已存在的 .ll 跳过, 只生成缺的)
   summary.txt 每个基本块有几条 device load, 哪个块是循环头
 
 源码行从哪来: 编译时加 -gline-tables-only, 编译器给每条指令挂一个 !dbg 标记, 标记指向
@@ -25,7 +26,8 @@ ROOT = Path(__file__).resolve().parents[3]
 SRC = ROOT / "src/extensions/src/quantized_matmul.metal"
 INC = ROOT / ".venv/lib/python3.10/site-packages/mlx/include"
 FUNCS = {"v1": "quantized_matmul_vanilla_w4a16_g128",
-         "v2": "quantized_matmul_vanilla_w4a16_g128_v2"}
+         "v2": "quantized_matmul_vanilla_w4a16_g128_v2",
+         "v3": "quantized_matmul_vanilla_w4a16_g128_v3"}
 
 GUIDE = """\
 ; 读法 (只列这个文件里出现的写法)
@@ -146,17 +148,19 @@ def main() -> None:
     out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs/evidence/day3-vanilla-air"
     out_dir.mkdir(parents=True, exist_ok=True)
     source = SRC.read_text().splitlines()
-    existing = [out_dir / f"{tag}.ll" for tag in FUNCS if (out_dir / f"{tag}.ll").exists()]
+    # 已存在的 .ll 可能带手写批注 (v1.ll 就有), 重新生成会覆盖掉, 所以跳过。
+    # summary.txt 仍覆盖所有版本, 它只从 IR 数出来, 不含批注。
+    existing = {tag for tag in FUNCS if (out_dir / f"{tag}.ll").exists()}
     if existing:
-        # 这些 .ll 可能带手写批注, 重新生成会覆盖掉。想重新生成就换一个输出目录再自己对比。
-        sys.exit("已存在, 不覆盖: " + ", ".join(str(p) for p in existing))
+        print("已存在, 不覆盖: " + ", ".join(sorted(f"{t}.ll" for t in existing)))
     with tempfile.TemporaryDirectory(prefix="vanilla-air.") as tmp:
         ir = compile_ir(Path(tmp))
     locs = locations(ir)
     summary = []
     for tag, fn in FUNCS.items():
         text, blocks, headers = annotate(ir, fn, locs, source)
-        (out_dir / f"{tag}.ll").write_text(f"; {fn}\n; 源码: src/extensions/src/quantized_matmul.metal\n{GUIDE}\n{text}")
+        if tag not in existing:
+            (out_dir / f"{tag}.ll").write_text(f"; {fn}\n; 源码: src/extensions/src/quantized_matmul.metal\n{GUIDE}\n{text}")
         summary.append(f"== {tag} ({fn}) ==")
         for name, lines in blocks.items():
             loads = [l for l in lines if " = load " in l and "addrspace(1)" in l]

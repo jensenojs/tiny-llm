@@ -22,19 +22,25 @@ using namespace metal;
 
 // Week 2, Day 2 / Task 3: vanilla 版。一条线程负责一个输出元素 out[m,k],
 // 串行扫完整条长度为 N 的点积。解包结果只活在寄存器里, 不物化权重矩阵。
-// 已知上限: M=1 时在途加载只有 K 线程×4B ≈ 8 KB, 低于灌满带宽所需的
-// 带宽×延迟 ≈ 80 GB/s×280 ns ≈ 22 KB (Little's law), 所以 decode 只用到
-// 3.0 GB/s, 离 80 的屋顶差 24 倍。推导见 docs/week2-bottleneck-ladder.md
-// 「贴着下界走还有一个前提」, 解药是 Day 3 的 matvec (一组线程分摊点积)。
+// 第 1 版 decode 的有效带宽约 3.0 GB/s, 离 roof 70 到 90 GB/s 差二十多倍。
+// 最初按 Little's law 解释为在途加载太少 (M=1 时 K 线程 x 4B ≈ 8 KB, 灌满带宽
+// 要 80 GB/s x 280 ns ≈ 22 KB), 这条解释假设每一步都在等一次 DRAM 往返; 把数据
+// 缩进缓存后每步仍是 230 ns, 假设不成立。之后两次改动都由实测定位:
+//   第 1 版 -> 第 2 版: 每步 4 次取数里约 71% 重复读上一步的地址, 按数据换新的
+//     节奏拆成三层循环, 每步约 250 ns -> 约 83 ns (K=1024 时的平均)。
+//   第 2 版 -> 第 3 版: Integer and Complex 流水线在 96% 到 98%, 是唯一贴近上限的
+//     执行部件; 解码里的整数转 float 换成按位或加浮点减法, 时间再降约三成。
+// 推导与证据见 docs/day3-kernel-deep-dive.md。
 // 槽位契约与 quantized_matmul.cpp 的 eval_gpu 一一对应:
 //   数组 0 scales / 1 biases / 2 a / 3 b, 输出 4, 标量 5 M / 6 N / 7 K.
 // dispatch 的 x 维沿 m、y 维沿 k, 组数向上取整, 越界线程直接返回。
 //
-// 循环体有两版, 上下并列, 参数表相同。每版上方只写它做了什么;
+// 循环体有三版, 上下并列, 参数表相同。每版上方只写它做了什么;
 // 实测数字放在各自函数的下方, 读完循环再对照。
 //   quantized_matmul_vanilla_w4a16_g128      第 1 版 (Day 2): 逐 n 一层循环
 //   quantized_matmul_vanilla_w4a16_g128_v2   第 2 版: 按数据换新的节奏分三层
-// 模型默认派发第 2 版: quantized_matmul.cpp 的 vanilla 分支按 vanilla_version 选 kernel 名。
+//   quantized_matmul_vanilla_w4a16_g128_v3   第 3 版: 第 2 版的解码不再做整数转 float
+// 模型默认派发第 3 版: quantized_matmul.cpp 的 vanilla 分支按 vanilla_version 选 kernel 名。
 
 // 第 1 版: 逐 n 一层循环。每一步重新定位 n 住在哪个字、属于哪一组, 再取四次:
 // packed、scale、bias、a。四个地址只由 n、k、m 算出。
@@ -197,32 +203,172 @@ kernel void quantized_matmul_vanilla_w4a16_g128_v2(
 //   有效带宽                          3.0 -> 约 7.7 GB/s
 //   e2e decode (in 128 / out 129)    6.88 -> 16.35 tok/s
 // 口径与未解释的部分见 docs/day3-kernel-deep-dive.md「把重复取数提出循环」。
-// 复现: probes/week2/day3/5_vanilla_step_scan.py (两版并排测每步时间),
+// 复现: probes/week2/day3/5_vanilla_step_scan.py (各版并排测每步时间),
 //       probes/week2/day3/6_vanilla_air.py (编成 AIR, 指令前穿插源码行)。
 
-// 还是 N=1024、128 个字、32 个 lane、每 lane 4 个字。只看第 0 拍（每个 lane 拿自己的第 1 个字）：
-// 跳着拿 (当前 kernel: word = lane; word += 32)
-//   lane 0  拿字 0   → 地址 0
-//   lane 1  拿字 1   → 地址 4
-//   lane 2  拿字 2   → 地址 8
-//   ...
-//   lane 31 拿字 31  → 地址 124
-//         → 32 个地址连成 0,4,8,...,124，全在一条 128B 行里 → 1 次搬运
+// 第 3 版: 循环与第 2 版相同, 只改解码一行里整数转 float 的写法。
 //
-// 连着拿 (lane l 拿字 4l, 4l+1, 4l+2, 4l+3)
-//   lane 0  拿字 0   → 地址 0
-//   lane 1  拿字 4   → 地址 16
-//   lane 2  拿字 8   → 地址 32
-//   ...
-//   lane 31 拿字 124 → 地址 496
-//         → 32 个地址是 0,16,32,...,496，散在 4 条行里 → 4 次搬运
-// 你的直觉"单个 lane 自己的数据连续最好"是对的，但要看清一件事：这两种拿法，正好把"连续"放在了两个不同的方向上，顾此失彼。
-//               同一拍 32 个 lane 之间     单个 lane 自己的 4 个字
-// 跳着拿          相邻 (0,4,8...)              散开 (间隔 128B)
-// 连着拿          散开 (0,16,32...)           相邻 (16l,16l+4,...)
-// 你没法两头都占。让每个 lane 自己连续，同一拍 32 个 lane 就必然散开；让同一拍 32 个 lane 相邻，每个 lane 自己就必然散开。
-// 搬运次数看的是横着这一排——同一拍 32 个 lane 递出的地址挤在几条行里，就几次搬运。它不看单个 lane 竖着的 4 个字。原因是合并只在一条 load 指令里发生：32 个 lane 同一时刻执行同一条 load，硬件把这 32 个地址一次合并。单个 lane 的 4 个字分属 4 条 load 指令，隔 4 拍，硬件不合并它们，只能靠 L1 把行留住。
-// 所以问题的真面目是：跳着拿用硬件保证的合并（同一条指令内），连着拿靠 L1 跨 4 拍留住行。 连着拿不是不能合并——L1 留得住时，4 拍合起来每条行照样用满，总搬运都是 4 次，跟你说的"能省"一样。它多出来的风险是：那 4 条行半满着要留 4 拍，decode 时别的 warp 可能把它们挤掉，挤掉就得重搬。
+// 为什么改这一行。第 2 版 K>=1024 以后时间与 K 成正比, 每多一个输出多花的时间固定,
+// 属于吞吐受限: 某个部件已经按它的上限在服务。按部件逐个看 counter, 只有一项接近上限:
+// Integer and Complex Limiter 在 K=1024 是 96.09%, K=16384 是 97.87%; 同一张表里
+// Integer and Conditional 约 11%, ALU Utilization 约 31%, 带宽离 roof 两个数量级。
+// 三份读数各缩小一层: counter 缩到 Integer and Complex 这条流水线; 逐行代价缩到解码一行
+// (占 48%); AIR 缩到这一行编出的 4 条指令: shl、lshr、and 三条整数运算和一条
+// air.convert.f.f32.u.i32。移位与掩码推断记在 Integer and Conditional (11%) 上, 所以先换
+// 转换这一条。换完读数按预测移动 (见下表), 由此推断整数转 float 在本机走 Integer and
+// Complex 流水线; Apple 的文档里没有明写。
+//
+// 两版解码一行的对照 (counter 与时间来自 probes/week2/day3/8_decode_convert.py 的等价
+// kernel, 派发几何同扩展):
+//
+//                              第 2 版                         第 3 版
+//   源码                       float((packed >> 4s) & 0xF)     as_type<float>(0x4B000000 | code) - 2^23
+//   AIR 里这一行的指令          shl lshr and convert            shl lshr and or bitcast fadd
+//   最内层 65 号块指令条数       16                              18 (bitcast 只改类型解释)
+//   Integer and Complex Limiter 97.87%                          48.12%        (K=16384)
+//   F32 Limiter                 32.25%                          89.47%        (K=16384)
+//   ALU Utilization             31.90%                          52.07%        (K=16384)
+//   GPU Bandwidth               6.21 GiB/s                      9.91 GiB/s    (K=16384)
+//   每多一个输出多花             155 到 161 ns                   109 到 114 ns
+//   每步 (K=1024, 平均)          约 83 ns                        约 58 ns
+//
+// 读法: 换掉一条指令, Integer and Complex 减半、时间降约三成, 压力移到 F32 (89%)。
+//
+// 替换的写法: float 2^23 的位模式是 0x4B000000 (指数 150, 尾数全 0)。在这个指数下
+// 尾数最低位代表 1.0, 所以把 0..15 的码按位或进尾数的低 4 位, 得到的 float 恰好是
+// 2^23 + q; 再减去 2^23 得到 q。两步都没有舍入, 结果与 float(q) 逐位相同。
+// 一条整数转 float 换成一次整数按位或和一次浮点减法。
+kernel void quantized_matmul_vanilla_w4a16_g128_v3(
+    device const bfloat16_t* scales [[buffer(0)]],
+    device const bfloat16_t* biases [[buffer(1)]],
+    device const bfloat16_t* a      [[buffer(2)]],
+    device const uint32_t*  b       [[buffer(3)]],
+    device bfloat16_t*      out     [[buffer(4)]],
+    constant int& M [[buffer(5)]],
+    constant int& N [[buffer(6)]],
+    constant int& K [[buffer(7)]],
+    uint2 tid [[thread_position_in_grid]])
+{
+    uint m = tid.x;
+    uint k = tid.y;
+    if (m >= uint(M) || k >= uint(K)) return;
+
+    const int words_per_row  = N / 8;
+    const int groups_per_row = N / 128;
+    const device uint32_t*   b_row = b + k * words_per_row;
+    const device bfloat16_t* s_row = scales + k * groups_per_row;
+    const device bfloat16_t* z_row = biases + k * groups_per_row;
+    const device bfloat16_t* a_row = a + m * N;
+
+    float acc = 0.0f;
+    for (int g = 0; g < groups_per_row; ++g) {
+        const float scale = float(s_row[g]);
+        const float bias  = float(z_row[g]);
+        for (int wi = 0; wi < 16; ++wi) {
+            const int word = g * 16 + wi;
+            const uint32_t packed = b_row[word];
+            for (int s = 0; s < 8; ++s) {
+                const uint32_t code = (packed >> (4 * s)) & 0xFu;
+                const float q = as_type<float>(0x4B000000u | code) - 8388608.0f;  // == float(code)
+                const float w = q * scale + bias;
+                acc += float(a_row[word * 8 + s]) * w;
+            }
+        }
+    }
+    out[m * K + k] = bfloat16_t(acc);
+}
+
+// 第 3 版实测 (与前两版同机, 2026-11-24)。
+//
+// 编译产物 (AIR): 循环结构与取数位置同第 2 版。最内层 65 号块里
+// air.convert.f.f32.u.i32 换成 or、bitcast、fadd 三条, 其余指令不变。
+// 产物: docs/evidence/day3-vanilla-air/v3.ll。
+//
+// 数值: 与前两版逐位相等 (5_vanilla_step_scan.py 的五档 N, K=1024)。
+//
+// 每步时间 (K=1024, 三次并排): 约 58 ns (N>=5120, 54 到 68 ns); 第 2 版同次约 83 ns。
+// counter 与上限的对照见 kernel 上方的表。
+//
+// e2e decode (in 128 / out 129, 2026-11-24): 26.58 tok/s (docs/evidence/day3-vanilla-v3-e2e.json)。
+// 第 2 版的 16.35 tok/s 测于 2026-11-23, 跨日漂移约 20%, 两数只按量级比。
+// 口径见 docs/day3-kernel-deep-dive.md「第 3 版：一条执行流水线占满，解码不再做整数转 float」。
+
+// 第 4 版：与第 3 版的唯一代码差异是坐标绑定与派发维度对调。
+//
+// diff vs v3:
+//   - kernel 入口: tid.x/tid.y 从 (m = tid.x, k = tid.y) 对调为 (k = tid.x, m = tid.y)
+//   - 派发端 (quantized_matmul.cpp): 线程组从 (x=16|32 沿 m, y=64|32 沿 k)
+//     对调为 (x=64|32 沿 k, y=16|32 沿 m), 组数从 (ceil(M/x), ceil(K/y))
+//     对调为 (ceil(K/x), ceil(M/y))
+//   - 三层点积循环与按位或解码与第 3 版逐字相同
+//
+// 这一处对调在两个工况上分别消除了两种不同的硬件放大 (Metal 按 tid.x 优先每 32 线程捆成 SIMD group):
+//   1. Decode (M=1): v3 每束 SIMD 跨 16 行 m × 2 列 k, 仅 2/32 lane 活跃 (Kernel ALU
+//      Inefficiency 93.7%), K=16384 需 8192 束全进循环, F32 发射下界 1.25-1.67 ms 压过
+//      内存下界 0.25-0.32 ms。v4 改为横切, 顶行 m=0 打包成 32/32 满活 SIMD (每组 2 束,
+//      全网格 512 束), 其余 m >= M 的 30 束整束在入口 return 不进循环, F32 计费指令降为 1/16。
+//   2. Prefill (M=128): 两版虽均为 32/32 满活 SIMD, 但循环内取数频率存在 8:1 不对称
+//      (a_row[word*8+s] 每步 1 次, b_row[word] 每 8 步 1 次)。v3 同束 32 lane 跨 32 行 m,
+//      高频的 a 读取每步做 32 路大跨步聚集 (相邻 lane 隔 2*N 字节); v4 同束共享同一行 m,
+//      把每步 1 次的 a 读取变为 32 lane 统一标量广播, 32 路跨步退到每 8 步 1 次的 b 上。
+kernel void quantized_matmul_vanilla_w4a16_g128_v4(
+    device const bfloat16_t* scales [[buffer(0)]],
+    device const bfloat16_t* biases [[buffer(1)]],
+    device const bfloat16_t* a      [[buffer(2)]],
+    device const uint32_t*  b       [[buffer(3)]],
+    device bfloat16_t*      out     [[buffer(4)]],
+    constant int& M [[buffer(5)]],
+    constant int& N [[buffer(6)]],
+    constant int& K [[buffer(7)]],
+    uint2 tid [[thread_position_in_grid]])
+{
+    uint k = tid.x;
+    uint m = tid.y;
+    if (m >= uint(M) || k >= uint(K)) return;
+
+    const int words_per_row  = N / 8;
+    const int groups_per_row = N / 128;
+    const device uint32_t*   b_row = b + k * words_per_row;
+    const device bfloat16_t* s_row = scales + k * groups_per_row;
+    const device bfloat16_t* z_row = biases + k * groups_per_row;
+    const device bfloat16_t* a_row = a + m * N;
+
+    float acc = 0.0f;
+    for (int g = 0; g < groups_per_row; ++g) {
+        const float scale = float(s_row[g]);
+        const float bias  = float(z_row[g]);
+        for (int wi = 0; wi < 16; ++wi) {
+            const int word = g * 16 + wi;
+            const uint32_t packed = b_row[word];
+            for (int s = 0; s < 8; ++s) {
+                const uint32_t code = (packed >> (4 * s)) & 0xFu;
+                const float q = as_type<float>(0x4B000000u | code) - 8388608.0f;
+                const float w = q * scale + bias;
+                acc += float(a_row[word * 8 + s]) * w;
+            }
+        }
+    }
+    out[m * K + k] = bfloat16_t(acc);
+}
+
+// 第 4 版实测 (与第 3 版同机并排, 2026-12-01)。
+//
+// 数值: 24 组边界形状 (M∈{1,2,8,16,17,33}, K∈{1,64,65,1024}) 与第 3 版逐位相等 (max diff = 0.0)。
+//
+// 单 kernel GPU 时间戳 (batch20 中位数, 两次运行):
+//   - Decode (K=16384, N=2560, M=1): v3 1528-1579 us → v4 256-329 us (有效带宽 68-87 GB/s,
+//     落入本机参考带宽 70-90 GB/s; 产物: docs/evidence/day3-vanilla-v3-v4-gpu-timestamps.txt)。
+//   - Prefill 28 层投影合计 (M=128): v3 270.88 ms → v4 145.96 ms (1.86x), 其中 down_proj
+//     (K=1024, N=3072) 2453.9 → 1094.1 us (2.24x); 单变量探针 15_prefill_cause.mm 确认主因
+//     为高频 a 从 32 路跨步聚集变为标量广播 (3069.5 → 1300.5 vs v4 1360.6 us;
+//     产物: docs/evidence/day3-vanilla-prefill-v3-v4.txt, day3-vanilla-prefill-cause.txt)。
+//
+// 0.6B 端到端与归因 (128 in / 129 out / prefill-logits=last, 同日并排):
+//   - decode:  v3 26.97 tok/s → v4 61.14 tok/s (2.27x); projections 回放 23.13 → 5.02 ms/tok (4.61x)
+//   - prefill: v3 494.33 tok/s → v4 821.01 tok/s (1.66x)
+//   - 产物: docs/evidence/day3-vanilla-v3-e2e-20261201.json, day3-vanilla-v4-e2e.json,
+//     day3-vanilla-v3-attribution-20261201.json, day3-vanilla-v4-attribution.json。
+// 口径与 v4 新瓶颈分析见 docs/day3-kernel-deep-dive.md「第 4 版：按硬件计费粒度重算下界与对调线程映射」。
 
 // ============================================================================
 // Week 2, Day 3 / Task 1: matvec 版 (decode 专用, M ≤ 8)
@@ -313,6 +459,13 @@ kernel void quantized_matmul_vanilla_w4a16_g128_v2(
 //
 //   32 个 lane 散在 4 条行, 这一拍搬 4 次, 每条行只用 32B (128B 的 1/4)。
 //   第 1/2/3 拍拿字 4l+1 / 4l+2 / 4l+3, 还在行 0/1/2/3, 从 L1 取, 不再搬运。
+//
+// 两种拿法把"相邻"放在两个方向上: 跳着拿让同一拍 32 个 lane 的地址相邻,
+// 每个 lane 自己的 4 个字彼此相隔 128B; 连着拿让每个 lane 自己的 4 个字相邻,
+// 同一拍 32 个 lane 彼此相隔 16B。两个方向不能同时相邻。一拍搬几条行由同一拍
+// 的 32 个地址决定: 合并只发生在一条 load 指令内部, 32 个 lane 同时执行它,
+// 硬件把 32 个地址一次合并; 单个 lane 的 4 个字分属 4 条 load 指令, 相隔 4 拍,
+// 硬件不跨指令合并, 后几拍能否省掉搬运取决于 L1 是否还留着那几条行。
 //
 // 两种拿法的总搬运都是 4 次。要读的字固定是 0..127, 住在 4 条行里,
 // 无论按什么顺序拿, 这 4 条行都得各搬一次。差别在一条行搬进来以后

@@ -110,7 +110,7 @@ def quantized_matmul(
     transpose_b: bool = False,
     use_simdgroup: bool = False,
     use_split_k: bool = False,
-    vanilla_version: int = 2,
+    vanilla_version: int = 4,
 ) -> mx.array:
     # 扩展的 .so 只在跑过 build-ext 后存在。导入放在函数体里，
     # 模块导入时不要求它已构建。
@@ -286,7 +286,7 @@ def quantized_matmul_vanilla(
     a: mx.array,
     b: mx.array,
     transpose_b: bool = False,
-    vanilla_version: int = 2,
+    vanilla_version: int = 4,
 ) -> mx.array:
     return quantized_matmul(
         scales, biases, group_size, bits, a, b, transpose_b,

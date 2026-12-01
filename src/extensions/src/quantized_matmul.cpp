@@ -60,8 +60,8 @@ namespace {
 mx::array quantized_matmul(const mx::array &scales, const mx::array &biases, int group_size, int bits,
                            const mx::array &a, const mx::array &b, bool transpose_b, bool use_simdgroup,
                            bool use_split_k, int vanilla_version, mx::StreamOrDevice s) {
-    if (vanilla_version != 1 && vanilla_version != 2) {
-        throw std::runtime_error("quantized_matmul: vanilla_version must be 1 or 2");
+    if (vanilla_version < 1 || vanilla_version > 4) {
+        throw std::runtime_error("quantized_matmul: vanilla_version must be 1, 2, 3 or 4");
     }
     if (scales.dtype() != mx::bfloat16 && scales.dtype() != mx::float16) {
         throw std::runtime_error("quantized_matmul: scales must be bf16 or f16");
@@ -181,11 +181,14 @@ void QuantizedMatmul::eval_gpu(const std::vector<mx::array> &inputs, std::vector
         return;
     }
 
-    // 两版循环体并列编在 metallib 里 (见 metal 注释): 第 1 版逐 n 一层循环,
-    // 第 2 版按数据换新的节奏分三层。模型走第 2 版; 第 1 版留着做对照,
-    // probes/week2/day3/5_vanilla_step_scan.py 把两版放在同一张表里量。
-    const char *kernel_name = vanilla_version_ == 1 ? "quantized_matmul_vanilla_w4a16_g128"
-                                                    : "quantized_matmul_vanilla_w4a16_g128_v2";
+    // 四版并列编在 metallib 里 (见 metal 注释): 第 1 版逐 n 一层循环;
+    // 第 2 版按数据换新的节奏分三层; 第 3 版在第 2 版上把解码里的整数转 float
+    // 换成按位或加一次浮点减法; 第 4 版循环体同第 3 版, 仅将 tid.x/tid.y 绑定
+    // 与派发维度对调 (x 沿 k, y 沿 m), 使 M=1 时同 SIMD group 的 32 lane 满活。
+    const char *kernel_name = vanilla_version_ == 1   ? "quantized_matmul_vanilla_w4a16_g128"
+                              : vanilla_version_ == 2 ? "quantized_matmul_vanilla_w4a16_g128_v2"
+                              : vanilla_version_ == 3 ? "quantized_matmul_vanilla_w4a16_g128_v3"
+                                                      : "quantized_matmul_vanilla_w4a16_g128_v4";
     auto kernel = d.get_kernel(kernel_name, library);
 
     auto &compute_encoder = mx::metal::get_command_encoder(s);
@@ -202,6 +205,19 @@ void QuantizedMatmul::eval_gpu(const std::vector<mx::array> &inputs, std::vector
     compute_encoder.set_bytes(N, 6);
     compute_encoder.set_bytes(K, 7);
 
+    const size_t tgp_size = kernel->maxTotalThreadsPerThreadgroup();
+    if (vanilla_version_ == 4) {
+        // 第 4 版将 x 维沿 k、y 维沿 m (与 v1-v3 对调):
+        //   - M=1 时 x_size=64, 顶行 m=0 切为 2 个 32/32 满活 SIMD group, 其余 30 束入口直接返回;
+        //   - M>16 时 x_size=32, 同束共享同一行 m, 使最内层每步 1 次的 a 读取走标量广播。
+        const int y_size = M <= 16 ? 16 : 32;
+        const int x_size = tgp_size / y_size;
+        compute_encoder.dispatch_threadgroups(
+            MTL::Size((K + x_size - 1) / x_size, (M + y_size - 1) / y_size, 1),
+            MTL::Size(x_size, y_size, 1));
+        return;
+    }
+
     // dispatch_threadgroups: 第一参数是组数, 第二参数是每组的线程形状。
     // x 维沿 m、y 维沿 k, 组数按组尺寸向上取整; 驱动不挡越界,
     // 由 kernel 自己判断 m < M && k < K。
@@ -216,7 +232,6 @@ void QuantizedMatmul::eval_gpu(const std::vector<mx::array> &inputs, std::vector
     // M=1 时 x_size=1 确实更省, 但 vanilla 的主顾是小 M 的 prefill 区间;
     // 真正的 decode (M ≤ 8) 已在上方切给专用 matvec kernel, 组形状
     // 完全不同。
-    const size_t tgp_size = kernel->maxTotalThreadsPerThreadgroup();
     const int x_size = M <= 16 ? 16 : 32;
     const int y_size = tgp_size / x_size;
     compute_encoder.dispatch_threadgroups(

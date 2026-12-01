@@ -1,0 +1,1688 @@
+{
+  "gpu_value0": 89.54816239164256,
+  "gpu_value1": 10.45183760835744,
+  "gpu_channels0": [
+    0.0,
+    0.0,
+    89.54816239164256,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "gpu_channels1": [
+    0.0,
+    0.0,
+    10.45183760835744,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "gpu_instruction_count": 2353455266,
+  "gpu_context": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "binaries": [
+    {
+      "index": 0,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 1,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        1,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 2,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        2,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 3,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 229,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 4,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        4,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 5,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        5,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 6,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        6,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 7,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.00010785962285804272,
+      "value1": 0.002599984593104398,
+      "API_compute_total": 0.0027078442159624407,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.002707844215962438,
+      "unmapped_cost": 0.002707844215962438,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.00010785962285804272,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.002599984593104398,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 162,
+      "tail": [
+        4998,
+        0,
+        4998
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 8,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        8,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 9,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        9,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 10,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        10,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 11,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        11,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 12,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        12,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 13,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        13,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 14,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        14,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 15,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        15,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 16,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        16,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 17,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        17,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 18,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 33,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 19,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        19,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 20,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 0,
+      "value0": 0.0,
+      "value1": 0.0,
+      "API_compute_total": 0.0,
+      "static_instruction_count": 65,
+      "instruction_cost_sum": 0.0,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [],
+      "channels0": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 0,
+      "tail": [
+        0,
+        0,
+        0
+      ],
+      "sample_locations": [],
+      "context": [
+        3,
+        0,
+        20,
+        0
+      ],
+      "rows": []
+    },
+    {
+      "index": 21,
+      "class": "GTMioShaderBinaryData",
+      "debug_location_count": 120,
+      "value0": 97.34499753786757,
+      "value1": 2.6522946179164637,
+      "API_compute_total": 99.99729215578404,
+      "static_instruction_count": 214,
+      "instruction_cost_sum": 99.99729215578401,
+      "unmapped_cost": 0.0,
+      "leaf_rows": [
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 230,
+          "alu_cost": 0.01653090640855897,
+          "non_alu_cost": 0.003890515519230453,
+          "instruction_sites": 3
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 232,
+          "alu_cost": 0.011020604272372645,
+          "non_alu_cost": 3.406093353411875e-05,
+          "instruction_sites": 2
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 242,
+          "alu_cost": 0.5785817242995639,
+          "non_alu_cost": 0.2236024595551487,
+          "instruction_sites": 10
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 0,
+          "alu_cost": 0.5289890050738869,
+          "non_alu_cost": 0.4038150743360006,
+          "instruction_sites": 18
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 243,
+          "alu_cost": 0.0,
+          "non_alu_cost": 0.008700676243882112,
+          "instruction_sites": 1
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 244,
+          "alu_cost": 0.0,
+          "non_alu_cost": 0.0035688289247415537,
+          "instruction_sites": 1
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 245,
+          "alu_cost": 1.87350272630335,
+          "non_alu_cost": 0.02812676200284117,
+          "instruction_sites": 5
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 246,
+          "alu_cost": 0.44082417089490583,
+          "non_alu_cost": 0.06494284660505309,
+          "instruction_sites": 1
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 247,
+          "alu_cost": 0.44082417089490583,
+          "non_alu_cost": 0.039487975610555004,
+          "instruction_sites": 2
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 252,
+          "alu_cost": 18.073791006691145,
+          "non_alu_cost": 0.6923755186888844,
+          "instruction_sites": 49
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 250,
+          "alu_cost": 37.029230355172096,
+          "non_alu_cost": 0.6588633446394817,
+          "instruction_sites": 48
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 251,
+          "alu_cost": 30.857691962643415,
+          "non_alu_cost": 0.47386706097117154,
+          "instruction_sites": 46
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 249,
+          "alu_cost": 7.494010905213399,
+          "non_alu_cost": 0.05101949388593944,
+          "instruction_sites": 5
+        }
+      ],
+      "channels0": [
+        0.0,
+        0.0,
+        97.34499753786757,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels1": [
+        0.0,
+        0.0,
+        2.6522946179164637,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "instruction_count": 73545472,
+      "tail": [
+        147178304,
+        0,
+        2335039616
+      ],
+      "sample_locations": [
+        {
+          "raw": [
+            0,
+            1,
+            229,
+            0
+          ],
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3"
+        },
+        {
+          "raw": [
+            0,
+            1,
+            234,
+            32
+          ],
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3"
+        },
+        {
+          "raw": [
+            0,
+            1,
+            234,
+            34
+          ],
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3"
+        },
+        {
+          "raw": [
+            0,
+            1,
+            235,
+            34
+          ],
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3"
+        },
+        {
+          "raw": [
+            0,
+            1,
+            234,
+            34
+          ],
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3"
+        },
+        {
+          "raw": [
+            0,
+            1,
+            235,
+            34
+          ],
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3"
+        },
+        {
+          "raw": [
+            0,
+            1,
+            230,
+            14
+          ],
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3"
+        },
+        {
+          "raw": [
+            0,
+            1,
+            232,
+            22
+          ],
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3"
+        }
+      ],
+      "context": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "rows": [
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 229,
+          "path_index": 1,
+          "value0": 0.0,
+          "value1": 0.0,
+          "channels0": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 2
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 234,
+          "path_index": 1,
+          "value0": 0.0,
+          "value1": 0.0,
+          "channels0": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 6
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 235,
+          "path_index": 1,
+          "value0": 0.0,
+          "value1": 0.0,
+          "channels0": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 13
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 230,
+          "path_index": 1,
+          "value0": 0.01653090640855897,
+          "value1": 0.003890515519230453,
+          "channels0": [
+            0.0,
+            0.0,
+            0.01653090640855897,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 3
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 232,
+          "path_index": 1,
+          "value0": 0.011020604272372645,
+          "value1": 3.406093353411875e-05,
+          "channels0": [
+            0.0,
+            0.0,
+            0.011020604272372645,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 2
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 242,
+          "path_index": 1,
+          "value0": 0.5785817242995639,
+          "value1": 0.2236024595551487,
+          "channels0": [
+            0.0,
+            0.0,
+            0.5785817242995639,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 10
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 243,
+          "path_index": 1,
+          "value0": 0.0,
+          "value1": 0.008700676243882112,
+          "channels0": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 1
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 244,
+          "path_index": 1,
+          "value0": 0.0,
+          "value1": 0.0035688289247415537,
+          "channels0": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 1
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 245,
+          "path_index": 1,
+          "value0": 1.87350272630335,
+          "value1": 0.02812676200284117,
+          "channels0": [
+            0.0,
+            0.0,
+            1.87350272630335,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 5
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 246,
+          "path_index": 1,
+          "value0": 0.44082417089490583,
+          "value1": 0.06494284660505309,
+          "channels0": [
+            0.0,
+            0.0,
+            0.44082417089490583,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 1
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 247,
+          "path_index": 1,
+          "value0": 0.44082417089490583,
+          "value1": 0.039487975610555004,
+          "channels0": [
+            0.0,
+            0.0,
+            0.44082417089490583,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 2
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 252,
+          "path_index": 1,
+          "value0": 18.073791006691145,
+          "value1": 0.6923755186888844,
+          "channels0": [
+            0.0,
+            0.0,
+            18.073791006691145,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 49
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 250,
+          "path_index": 1,
+          "value0": 37.029230355172096,
+          "value1": 0.6588633446394817,
+          "channels0": [
+            0.0,
+            0.0,
+            37.029230355172096,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 48
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 251,
+          "path_index": 1,
+          "value0": 30.857691962643415,
+          "value1": 0.47386706097117154,
+          "channels0": [
+            0.0,
+            0.0,
+            30.857691962643415,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 46
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 249,
+          "path_index": 1,
+          "value0": 7.494010905213399,
+          "value1": 0.05101949388593944,
+          "channels0": [
+            0.0,
+            0.0,
+            7.494010905213399,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 5
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 256,
+          "path_index": 1,
+          "value0": 0.0,
+          "value1": 0.0,
+          "channels0": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 1
+        },
+        {
+          "file": "/Users/oujinsai/Projects/tiny-llm/src/extensions/src/quantized_matmul.metal",
+          "function": "quantized_matmul_vanilla_w4a16_g128_v3",
+          "line": 257,
+          "path_index": 1,
+          "value0": 0.0,
+          "value1": 0.0,
+          "channels0": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "num_instructions": 1
+        }
+      ]
+    }
+  ],
+  "trace_counts": {
+    "drawCount": 19,
+    "costCount": 22,
+    "kicksCount": 1,
+    "drawTraceCount": 59,
+    "totalCliqueCost": 2692878
+  }
+}
