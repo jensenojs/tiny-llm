@@ -1287,7 +1287,7 @@ m=15 y=15 |960. |961. | ...           |991 . |992 . |993 . | ...          |1023.
 
 第 1 版到第 4 版依次由「源码工作量计数 → 三层读数缩至单条转换指令 → 按 SIMD 发射粒度重算下界 + command 级补读 → 单变量 `x/y` 对调与 prefill 访存归因」推进。目前第 4 版在 decode（61.14 tok/s）与 prefill（821.01 tok/s）上的新瓶颈已由 $W_r / C_r$ 与归因回放分别框定。下一步按两件事推进：
 
-1. 用命令行 `gpudebug` 系统枚举现有 trace 暴露的全部层级（`timeline`、`command`、`shader`、`heatmap`），映射到性能诊断状态机，并补采第 4 版 `M = 1` 的 counter 核对 `Kernel ALU Inefficiency`、`F32 Limiter` 与 `GPU Bandwidth` 是否按预测翻转。
+1. 用命令行 `gpudebug` 系统枚举现有 trace 暴露的全部层级（`timeline`、`command`、`shader`、`heatmap`），映射到性能诊断状态机，并补采第 4 版 `M = 1` 的 counter 核对 `Kernel ALU Inefficiency`、`F32 Limiter` 与 `GPU Bandwidth` 是否按预测翻转（已完成，见 `docs/day3-v3-v4-matvec-gpudebug-study.md`）。
 2. 按上节的新瓶颈图谱决定下一阶段优化主线：decode 侧转向非投影算子融合与 5.04 ms 请求路径拆解，prefill 侧转向矩阵指令（Day 4 `simd-matmul`）。
 
 ## 待验证 / 未知
@@ -1299,7 +1299,7 @@ m=15 y=15 |960. |961. | ...           |991 . |992 . |993 . | ...          |1023.
 - 第 1 版直线的拟合偏差（最大 65 µs）比第 2 版（40 µs）大，454 ns 这个数的不确定度没有估。
 - Integer and Complex 子块包含哪些指令，96.17% 的 Limiter 与 48.84% 的 Utilization 之间的落差落在哪里：未查。
 - 第 3 版一次 dispatch 在普通运行下的 GPU 执行时间已用 GPU 时间戳测得（K=1024 约 123 到 131 µs，K=16384 约 1.51 到 1.71 ms），与墙钟斜率一致；GPU 重放计时（K=1024 为 44.8 µs）偏快约 2.8 倍的原因未查；墙钟截距 224 µs 中空调用之外的几十微秒来源未查。
-- 第 3 版在 decode（M=1）与 prefill（M=128）上的两处限制均已由第 4 版与 `15_prefill_cause.mm` 单变量干预确认（见「第 4 版：按硬件计费粒度重算下界与对调线程映射」）；`v3(16,64)` 在 `M=16` 两次运行间的较大波动（3028.8 vs 1853.6 µs）、0.6B decode 端到端相对算子回放多出的约 5.04 ms/tok 构成，以及第 4 版的 `gpudebug` 全层级 counter 复核待查。
+- 第 3 版在 decode（M=1）与 prefill（M=128）上的两处限制均已由第 4 版与 `15_prefill_cause.mm` 单变量干预确认（见「第 4 版：按硬件计费粒度重算下界与对调线程映射」），第 4 版与 `matvec` 的 `gpudebug` 全层级 counter 及正常执行 GPU 时间戳复核见 `docs/day3-v3-v4-matvec-gpudebug-study.md`；`v3(16,64)` 在 `M=16` 两次运行间的较大波动（3028.8 vs 1853.6 µs）以及 0.6B decode 端到端相对算子回放多出的约 5.04 ms/tok 构成待查。
 - F32 发射下界的推断一已由 `v3(M=1..8)` 与 `v4(M=16)` 交叉验证；纯标量 F32 满 lane 独立微基准（校准 `3.22 TFLOPS` 近似）尚未另测。
 - 第 2 版解码一行占 48%（每步约 41 ns）的来源：第 2 版到第 3 版的干预已经确认整数转 float 对右段吞吐有因果作用；这条转换的单条延迟、整机服务速率以及剩余行的代价仍未定量核对。
 - 一步里的指令是否首尾相接、没有重叠：按尺子相加与实测吻合（吻合以平均并发等于 1024 为前提），没有单独测。
